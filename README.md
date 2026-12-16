@@ -93,6 +93,12 @@ run.bat     # sobe em http://127.0.0.1:8010 (ou porta livre)
 Sem dependência externa: SQLite local, frontend servido pela própria API.
 Detalhes de arquitetura e endpoints em [`fluxo-agil/README.md`](fluxo-agil/README.md).
 
+## Galeria
+
+| | |
+|---|---|
+| ![Arquitetura de processos](docs/prints/arquitetura-processos.png) | ![Editor BPMN 2.0](docs/prints/editor-bpmn.png) |
+
 ## O que eu aprendi com este projeto
 
 - Modelar "histórico imutável" desde o início evita uma categoria inteira de
