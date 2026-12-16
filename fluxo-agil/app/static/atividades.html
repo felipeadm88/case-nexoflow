@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fluxo Ágil — Minhas atividades</title>
+<link rel="stylesheet" href="/static/css/fa-processos.css">
+<link rel="stylesheet" href="/static/css/fa-atividades.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">FA</div><div>Fluxo Ágil<small>Gestão de Projetos, Processos e Operações</small></div></div>
+  <nav class="topnav">
+    <a href="/">▣ Projetos</a>
+    <a href="/processos" class="active">⚙ Processos</a>
+    <a href="/estrategia">◆ Estratégia</a>
+    <a href="/indicadores">▥ Indicadores</a>
+  </nav>
+  <div class="top-actions"><div class="avatar">FA</div></div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="side-title">PROCESSOS</div>
+  <a class="side-link" href="/processos"><span class="ico">▦</span>Visão geral</a>
+  <a class="side-link active" href="/atividades"><span class="ico">✓</span>Atividades</a>
+  <a class="side-link" href="/processos#cadastro"><span class="ico">▤</span>Cadastro</a>
+  <a class="side-link" href="/processos#bpmn"><span class="ico">⌘</span>BPMN</a>
+  <a class="side-link" href="/processos#rotina"><span class="ico">⟳</span>Rotina</a>
+  <a class="side-link" href="/processos#kpis"><span class="ico">▥</span>KPIs</a>
+  <a class="side-link" href="/processos#melhoria"><span class="ico">◉</span>Melhoria</a>
+  <div class="side-note"><b>Minhas atividades</b><br><br>Foque no que vence agora: prazos, alertas e atrasos por processo.</div>
+</aside>
+
+<main>
+  <div class="page-head">
+    <div><h1>Minhas atividades</h1><div class="subtitle">Produtividade do responsável: o que está no prazo, em alerta ou atrasado.</div></div>
+  </div>
+
+  <!-- Filtros compactos: processo + responsável + visão + ações -->
+  <div class="at-bar">
+    <select id="procSelect" aria-label="Processo">
+      <option value="">Todos os processos</option>
+    </select>
+    <select id="respSelect" aria-label="Responsável">
+      <option value="">Todos os responsáveis</option>
+    </select>
+    <select id="periodSelect" aria-label="Período" title="Período (padrão: mês atual)">
+      <option value="atual" selected>Mês atual</option>
+      <option value="anterior">Mês anterior</option>
+      <option value="proximo">Próximo mês</option>
+      <option value="custom">Mês personalizado…</option>
+      <option value="todos">Todos os meses</option>
+    </select>
+    <input type="month" id="monthInput" class="hidden" aria-label="Mês personalizado">
+    <div class="sep"></div>
+    <div class="at-views" id="atViews">
+      <button class="at-view active" data-view="todas">Todas</button>
+      <button class="at-view" data-view="caixa">Caixa de entrada</button>
+      <button class="at-view" data-view="execucao">Em execução</button>
+      <button class="at-view" data-view="prazo">No prazo</button>
+      <button class="at-view" data-view="alerta">Em alerta</button>
+      <button class="at-view" data-view="atraso">Em atraso</button>
+      <button class="at-view" data-view="concluidas">Concluídas</button>
+    </div>
+    <div class="sep"></div>
+    <button class="btn" id="btnLimpar" title="Limpar filtros">Limpar</button>
+    <button class="btn" id="btnAtualizar" title="Atualizar">⟳</button>
+  </div>
+
+  <!-- Resumo operacional (derivado de registros reais) -->
+  <section class="kpis at-kpis" id="atKpis">
+    <div class="card at-kpi total" data-view="todas"><div class="lbl">Atividades</div><strong id="atTotal">0</strong></div>
+    <div class="card at-kpi ok" data-view="prazo"><div class="lbl">No prazo</div><strong id="atPrazo">0</strong></div>
+    <div class="card at-kpi warn" data-view="alerta"><div class="lbl">Em alerta</div><strong id="atAlerta">0</strong></div>
+    <div class="card at-kpi late" data-view="atraso"><div class="lbl">Atrasado</div><strong id="atAtraso">0</strong></div>
+  </section>
+
+  <!-- Lista de atividades (conteúdo principal, visível ao abrir) -->
+  <section class="card" id="atLista">
+    <div class="card-head">
+      <div><h2>Atividades do responsável</h2><p>Execuções individuais das rotinas recorrentes — concluir preserva o histórico.</p></div>
+      <div class="badge-row">
+        <span class="pill purple hidden" id="atProcFilter"></span>
+        <span class="pill blue" id="atPeriod"></span>
+        <span class="pill gray" id="atCount">0</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="bulk-slot" id="bulkMinhasAtividades" style="margin-bottom:10px"></div>
+      <div class="at-table-wrap">
+        <table class="at-table">
+        <thead>
+          <tr>
+            <th class="bulk-col"><input type="checkbox" data-bulk-all aria-label="Selecionar todos"></th>
+            <th>Atividade</th>
+            <th>Processo</th>
+            <th>Responsável</th>
+            <th>Referência</th>
+            <th>Prazo</th>
+            <th>Situação</th>
+          </tr>
+        </thead>
+        <tbody id="atTableBody">
+          <tr><td colspan="7"><div class="empty-hint">Carregando atividades…</div></td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Por processo (apoio à navegação, abaixo da lista) -->
+  <section class="card" id="atPorProcesso" style="margin-top:16px">
+    <div class="card-head">
+      <div><h2>Por processo</h2><p>Abertas por processo, com situação de prazo. Clique para filtrar.</p></div>
+    </div>
+    <div class="card-body">
+      <div class="at-proc" id="atProcList">
+        <div class="empty-hint">Nenhuma atividade aberta.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">Fluxo Ágil — Minhas atividades · números calculados a partir das ocorrências reais do workspace selecionado.</div>
+</main>
+</div>
+
+<div class="notice-area" id="noticeArea"></div>
+<script src="/static/js/fa-workspace.js"></script>
+<script src="/static/js/fa-core.js"></script>
+<script src="/static/js/fa-atividades.js?v=status-atrasada"></script>
+</body>
+</html>

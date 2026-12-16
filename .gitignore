@@ -1,0 +1,29 @@
+# Dados de operação reais — nunca publicar
+data/
+*.db
+*.log
+.apuracao/
+apuracao/
+
+# Logs e capturas do navegador (contêm conteúdo das páginas)
+.playwright-mcp/
+
+# Documentos de negócio / clientes — não publicar
+AGENTS.md
+especificacao-apuracao-nexoflow.md
+especificacao-vinculacao-fontes-nexoflow.md
+processos-e-atividades-sessoes.md
+avaliacao do sistema.md
+auvion_*.png
+chk-*.png
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node / editor
+node_modules/
+.vscode/
+.idea/

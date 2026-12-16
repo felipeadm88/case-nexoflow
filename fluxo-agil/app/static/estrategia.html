@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fluxo Ágil — Estratégia</title>
+<link rel="stylesheet" href="/static/css/fa-processos.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">FA</div><div>Fluxo Ágil<small>Gestão de Projetos, Processos e Operações</small></div></div>
+  <nav class="topnav">
+    <a href="/">▣ Projetos</a>
+    <a href="/processos">⚙ Processos</a>
+    <a href="/estrategia" class="active">◆ Estratégia</a>
+    <a href="/indicadores">▥ Indicadores</a>
+  </nav>
+  <div class="top-actions"><button class="btn" id="btnExportar">⇩</button><div class="avatar">FA</div></div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="side-title">ESTRATÉGIA</div>
+  <button class="side-link active" data-target="visao"><span class="ico">▦</span>Visão geral</button>
+  <button class="side-link" data-target="perfil"><span class="ico">◎</span>Missão, visão e valores</button>
+  <button class="side-link" data-target="cenarios"><span class="ico">◈</span>Cenários</button>
+  <button class="side-link" data-target="porter"><span class="ico">⚖</span>Forças de Porter</button>
+  <button class="side-link" data-target="swot"><span class="ico">✦</span>SWOT e cruzamento</button>
+  <button class="side-link" data-target="objetivos"><span class="ico">◉</span>Objetivos estratégicos</button>
+  <button class="side-link" data-target="mapa"><span class="ico">⌘</span>Mapa estratégico</button>
+  <button class="side-link" data-target="iniciativas"><span class="ico">➜</span>Iniciativas estratégicas</button>
+  <button class="side-link" data-target="planos"><span class="ico">☷</span>Planos de ação</button>
+  <button class="side-link" data-target="indicadores"><span class="ico">▥</span>Indicadores estratégicos</button>
+  <div class="side-note"><b>Gestão estratégica</b><br><br>Da leitura de cenários ao mapa estratégico, iniciativas e planos de ação — com indicadores e metas.</div>
+</aside>
+
+<main id="visao">
+  <div class="page-head">
+    <div><h1>Estratégia</h1><div class="subtitle">Cenários, SWOT, BSC, mapa estratégico, iniciativas e execução — tudo conectado.</div></div>
+    <div class="actions">
+      <button class="btn" id="btnNovoObjetivoTopo">◉ Novo objetivo</button>
+      <button class="btn primary" id="btnNovaIniciativaTopo">＋ Nova iniciativa</button>
+    </div>
+  </div>
+
+  <section class="kpis">
+    <div class="card kpi"><div class="kpi-icon purple">◉</div><div><strong id="kpiOes">0</strong><span>Objetivos ativos</span></div></div>
+    <div class="card kpi"><div class="kpi-icon blue">➜</div><div><strong id="kpiIniciativas">0</strong><span>Iniciativas ativas</span></div></div>
+    <div class="card kpi"><div class="kpi-icon orange">☷</div><div><strong id="kpiPlanos">0</strong><span>Planos em execução</span></div></div>
+    <div class="card kpi"><div class="kpi-icon green">✓</div><div><strong id="kpiMeta">0</strong><span>Indicadores na meta</span></div></div>
+    <div class="card kpi"><div class="kpi-icon purple">✦</div><div><strong id="kpiSwot">0</strong><span>Itens SWOT</span></div></div>
+    <div class="card kpi"><div class="kpi-icon blue">◈</div><div><strong id="kpiCenarios">0</strong><span>Cenários mapeados</span></div></div>
+  </section>
+
+  <section class="grid-main">
+    <div class="card" id="perfil">
+      <div class="card-head"><div><h2>◎ Missão, visão e valores</h2><p>Identidade que orienta todas as escolhas estratégicas.</p></div><button class="btn small" id="btnEditarPerfil">Editar</button></div>
+      <div class="card-body" id="perfilResumo"></div>
+    </div>
+    <div class="card" id="bscResumo">
+      <div class="card-head"><div><h2>BSC · Perspectivas</h2><p>Objetivos estratégicos por perspectiva do Balanced Scorecard.</p></div><button class="btn small" id="btnVerMapa">Mapa completo ↗</button></div>
+      <div class="card-body" id="bscMini"></div>
+    </div>
+  </section>
+
+  <section class="grid-main">
+    <div class="card" id="swot">
+      <div class="card-head"><div><h2>✦ Análise SWOT (FOFA)</h2><p>Forças, fraquezas, oportunidades e ameaças — e o cruzamento que gera estratégia.</p></div>
+        <div class="badge-row">
+          <button class="btn small" id="btnNovoCruzamento">⤳ Cruzar</button>
+          <button class="btn small primary" id="btnNovoSwot">＋ Item</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="process-tree" id="swotGrid"></div>
+        <div class="section-label">Cruzamentos estratégicos</div>
+        <div class="activity-list" id="listaCruzamentos"></div>
+      </div>
+    </div>
+    <div class="card" id="porter">
+      <div class="card-head"><div><h2>⚖ Forças de Porter</h2><p>Intensidade competitiva por força.</p></div></div>
+      <div class="card-body" id="porterLista"></div>
+    </div>
+  </section>
+
+  <section class="card" id="cenarios" style="margin-bottom:16px">
+    <div class="card-head"><div><h2>◈ Cenários estratégicos</h2><p>Avaliação de cenários internos, externos e projeções.</p></div><button class="btn small primary" id="btnNovoCenario">＋ Novo cenário</button></div>
+    <div class="card-body table-wrap" id="tabelaCenarios"><div class="empty-hint">Nenhum cenário cadastrado.</div></div>
+  </section>
+
+  <section class="card" id="objetivos" style="margin-bottom:16px">
+    <div class="card-head"><div><h2>◉ Objetivos estratégicos (OEs)</h2><p>Metas de longo prazo por perspectiva do BSC.</p></div><button class="btn small primary" id="btnNovoObjetivo">＋ Novo objetivo</button></div>
+    <div class="card-body table-wrap" id="tabelaObjetivos"><div class="empty-hint">Nenhum objetivo estratégico cadastrado.</div></div>
+  </section>
+
+  <section class="card" id="mapa" style="margin-bottom:16px">
+    <div class="card-head"><div><h2>⌘ Mapa estratégico</h2><p>Relações causa-efeito entre objetivos, de baixo para cima.</p></div><button class="btn small" id="btnGerenciarLinks">Gerenciar relações</button></div>
+    <div class="card-body" id="mapaMini"></div>
+  </section>
+
+  <section class="card" id="iniciativas" style="margin-bottom:16px">
+    <div class="card-head"><div><h2>➜ Iniciativas estratégicas (IEs)</h2><p>Nascidas do cruzamento SWOT ou criadas manualmente, vinculadas aos OEs.</p></div><button class="btn small primary" id="btnNovaIniciativa">＋ Nova iniciativa</button></div>
+    <div class="card-body table-wrap" id="tabelaIniciativas"><div class="empty-hint">Nenhuma iniciativa cadastrada.</div></div>
+  </section>
+
+  <section class="card" id="planos" style="margin-bottom:16px">
+    <div class="card-head"><div><h2>☷ Planos de ação</h2><p>Execução de OEs e iniciativas — etapas, responsáveis e prazos.</p></div><button class="btn small primary" id="btnNovoPlano">＋ Novo plano</button></div>
+    <div class="card-body table-wrap" id="tabelaPlanos"><div class="empty-hint">Nenhum plano de ação cadastrado.</div></div>
+  </section>
+
+  <section class="card" id="indicadores">
+    <div class="card-head"><div><h2>▥ Indicadores estratégicos</h2><p>Resultados reais comparados às metas.</p></div><button class="btn small primary" id="btnNovoIndicador">＋ Indicador</button></div>
+    <div class="card-body table-wrap" id="tabelaIndicadores"><div class="empty-hint">Nenhum indicador estratégico cadastrado.</div></div>
+  </section>
+
+  <div class="footer-note">Fluxo Ágil — Gestão Estratégica · os números exibidos são calculados a partir dos registros reais do sistema.</div>
+</main>
+</div>
+
+<!-- ============================================================ MODAIS -->
+<div class="modal-backdrop" id="modalPerfil">
+  <div class="modal">
+    <div class="modal-head"><div><h2>Missão, visão e valores</h2><p>Identidade estratégica da organização.</p></div><button class="close" data-close="modalPerfil">×</button></div>
+    <div class="modal-body">
+      <div class="form-error hidden" id="perfilErro"></div>
+      <div class="field"><label for="perfilMissao">Missão</label><textarea id="perfilMissao" placeholder="Por que existimos?"></textarea></div>
+      <div class="field"><label for="perfilVisao">Visão</label><textarea id="perfilVisao" placeholder="Onde queremos chegar?"></textarea></div>
+      <div class="field"><label for="perfilValores">Valores</label><textarea id="perfilValores" placeholder="Princípios que nos guiam"></textarea></div>
+      <div class="field"><label for="perfilVantagem">Vantagem competitiva</label><textarea id="perfilVantagem"></textarea></div>
+      <div class="field-grid">
+        <div class="field"><label for="perfilEscopo">Escopo de atuação</label><textarea id="perfilEscopo"></textarea></div>
+        <div class="field"><label for="perfilAmbicao">Ambição</label><textarea id="perfilAmbicao"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-right">
+        <button class="btn" data-close="modalPerfil">Cancelar</button>
+        <button class="btn primary" id="perfilSalvar">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalCenario">
+  <div class="modal wide">
+    <div class="modal-head"><div><h2 id="cenarioTitulo">Cenário estratégico</h2><p>Ambiente interno, externo ou projeções de futuro.</p></div><button class="close" data-close="modalCenario">×</button></div>
+    <div class="modal-body">
+      <div class="form-error hidden" id="cenarioErro"></div>
+      <input type="hidden" id="cenarioId">
+      <div class="form-tabs">
+        <button class="form-tab active" data-ftab="ident">Identificação</button>
+        <button class="form-tab" data-ftab="amb">Ambiente</button>
+        <button class="form-tab" data-ftab="imp">Impacto</button>
+      </div>
+      <div data-ftab-panel="ident">
+        <div class="form-section">
+          <h4>Identificação</h4>
+          <div class="field-grid">
+            <div class="field"><label for="cenarioNome">Nome <span class="req">*</span></label><input id="cenarioNome"></div>
+            <div class="field"><label for="cenarioTipo">Tipo de cenário</label>
+              <select id="cenarioTipo"><option value="interno">Interno</option><option value="externo" selected>Externo</option><option value="base">Base</option><option value="otimista">Otimista</option><option value="pessimista">Pessimista</option><option value="custom">Personalizado</option></select>
+            </div>
+          </div>
+          <div class="field"><label for="cenarioDescricao">Descrição</label><textarea id="cenarioDescricao"></textarea></div>
+        </div>
+      </div>
+      <div data-ftab-panel="amb" class="hidden">
+        <div class="form-section">
+          <h4>Ambiente e incertezas</h4>
+          <div class="field"><label for="cenarioTendencias">Tendências</label><textarea id="cenarioTendencias"></textarea></div>
+          <div class="field"><label for="cenarioIncertezas">Incertezas</label><textarea id="cenarioIncertezas"></textarea></div>
+          <div class="field"><label for="cenarioPremissas">Premissas assumidas</label><textarea id="cenarioPremissas"></textarea></div>
+        </div>
+      </div>
+      <div data-ftab-panel="imp" class="hidden">
+        <div class="form-section">
+          <h4>Impacto e implicações</h4>
+          <div class="field-grid">
+            <div class="field"><label for="cenarioImpacto">Impacto</label>
+              <select id="cenarioImpacto"><option value="">—</option><option value="baixo">Baixo</option><option value="medio">Médio</option><option value="alto">Alto</option></select>
+            </div>
+            <div class="field"><label for="cenarioProbabilidade">Probabilidade</label>
+              <select id="cenarioProbabilidade"><option value="">—</option><option value="baixa">Baixa</option><option value="media">Média</option><option value="alta">Alta</option></select>
+            </div>
+          </div>
+          <div class="field"><label for="cenarioImplicacoes">Implicações estratégicas</label><textarea id="cenarioImplicacoes"></textarea></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-left"><button class="btn danger" id="cenarioExcluir">Excluir</button></div>
+      <div class="foot-right">
+        <button class="btn" data-close="modalCenario">Cancelar</button>
+        <button class="btn primary" id="cenarioSalvar">Salvar cenário</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalPorter">
+  <div class="modal">
+    <div class="modal-head"><div><h2 id="porterTitulo">Força competitiva</h2><p>Forças de Porter — avaliação de intensidade.</p></div><button class="close" data-close="modalPorter">×</button></div>
+    <div class="modal-body">
+      <div class="form-error hidden" id="porterErro"></div>
+      <input type="hidden" id="porterId">
+      <div class="field-grid">
+        <div class="field"><label for="porterIntensidade">Intensidade</label>
+          <select id="porterIntensidade"><option value="baixa">Baixa</option><option value="media">Média</option><option value="alta">Alta</option></select>
+        </div>
+        <div class="field"><label for="porterScore">Pontuação (1–5)</label><input id="porterScore" type="number" min="1" max="5"></div>
+      </div>
+      <div class="field"><label for="porterDescricao">Descrição</label><textarea id="porterDescricao"></textarea></div>
+      <div class="field"><label for="porterEvidencias">Evidências</label><textarea id="porterEvidencias"></textarea></div>
+      <div class="field"><label for="porterImplicacoes">Implicações estratégicas</label><textarea id="porterImplicacoes"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-right">
+        <button class="btn" data-close="modalPorter">Cancelar</button>
+        <button class="btn primary" id="porterSalvar">Salvar avaliação</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalSwotItem">
+  <div class="modal">
+    <div class="modal-head"><div><h2 id="swotTitulo">Item SWOT</h2><p>Fator interno ou externo da análise.</p></div><button class="close" data-close="modalSwotItem">×</button></div>
+    <div class="modal-body">
+      <div class="form-error hidden" id="swotErro"></div>
+      <input type="hidden" id="swotId">
+      <div class="field-grid">
+        <div class="field"><label for="swotQuadrante">Quadrante</label>
+          <select id="swotQuadrante"><option value="forca">Força (interna)</option><option value="fraqueza">Fraqueza (interna)</option><option value="oportunidade">Oportunidade (externa)</option><option value="ameaca">Ameaça (externa)</option></select>
+        </div>
+        <div class="field"><label for="swotPeso">Relevância (1–5)</label><input id="swotPeso" type="number" min="1" max="5" value="3"></div>
+      </div>
+      <div class="field"><label for="swotTituloItem">Título <span class="req">*</span></label><input id="swotTituloItem"></div>
+      <div class="field"><label for="swotDescricao">Descrição</label><textarea id="swotDescricao"></textarea></div>
+      <div class="field-grid">
+        <div class="field"><label for="swotOrigem">Origem / evidência</label><input id="swotOrigem"></div>
+        <div class="field"><label for="swotCenario">Cenário vinculado</label><select id="swotCenario"><option value="">—</option></select></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-left"><button class="btn danger" id="swotExcluir">Excluir</button></div>
+      <div class="foot-right">
+        <button class="btn" data-close="modalSwotItem">Cancelar</button>
+        <button class="btn primary" id="swotSalvar">Salvar item</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalCruzamento">
+  <div class="modal wide">
+    <div class="modal-head"><div><h2 id="cruzTitulo">Cruzamento SWOT</h2><p>Interna × externa → tipo de estratégia. Pode gerar uma iniciativa.</p></div><button class="close" data-close="modalCruzamento">×</button></div>
+    <div class="modal-body">
+      <div class="form-error hidden" id="cruzErro"></div>
+      <input type="hidden" id="cruzId">
+      <div class="form-tabs">
+        <button class="form-tab active" data-ftab="cruz">Cruzamento</button>
+        <button class="form-tab" data-ftab="ini">Gerar iniciativa</button>
+      </div>
+      <div data-ftab-panel="cruz">
+        <div class="form-section">
+          <h4>Par de fatores</h4>
+          <div class="field-grid">
+            <div class="field"><label for="cruzItemA">Fator 1 <span class="req">*</span></label><select id="cruzItemA"></select></div>
+            <div class="field"><label for="cruzItemB">Fator 2 <span class="req">*</span></label><select id="cruzItemB"></select></div>
+          </div>
+          <div class="empty-hint" id="cruzTipo">Selecione um fator interno (força/fraqueza) e um externo (oportunidade/ameaça).</div>
+          <div class="field" style="margin-top:12px"><label for="cruzAvaliacao">Avaliação do cruzamento</label><textarea id="cruzAvaliacao" placeholder="O que este cruzamento revela?"></textarea></div>
+        </div>
+      </div>
+      <div data-ftab-panel="ini" class="hidden">
+        <div class="form-section">
+          <h4>Iniciativa estratégica a partir deste cruzamento</h4>
+          <div class="field"><label for="iniTitulo">Título <span class="req">*</span></label><input id="iniTitulo"></div>
+          <div class="field"><label for="iniDescricao">Descrição</label><textarea id="iniDescricao"></textarea></div>
+          <div class="field-grid">
+            <div class="field"><label for="iniObjetivo">Vincular ao objetivo estratégico</label><select id="iniObjetivo"></select></div>
+            <div class="field"><label for="iniResponsavel">Responsável</label><input id="iniResponsavel"></div>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label for="iniImpacto">Impacto (1–5)</label><input id="iniImpacto" type="number" min="1" max="5" value="3"></div>
+            <div class="field"><label for="iniEsforco">Esforço (1–5)</label><input id="iniEsforco" type="number" min="1" max="5" value="3"></div>
+          </div>
+          <button class="btn primary" id="btnGerarIniciativa">⤳ Gerar iniciativa</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-left"><button class="btn danger" id="cruzExcluir">Excluir</button></div>
+      <div class="foot-right">
+        <button class="btn" data-close="modalCruzamento">Cancelar</button>
+        <button class="btn primary" id="cruzSalvar">Salvar cruzamento</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalObjetivo">
+  <div class="modal wide">
+    <div class="modal-head"><div><h2 id="objTitulo">Objetivo estratégico</h2><p>OE do Balanced Scorecard — vínculos, indicadores e execução.</p></div><button class="close" data-close="modalObjetivo">×</button></div>
+    <div class="modal-body">
+      <div class="form-error hidden" id="objErro"></div>
+      <input type="hidden" id="objId">
+      <div class="form-tabs">
+        <button class="form-tab active" data-ftab="ident">Identificação</button>
+        <button class="form-tab" data-ftab="vinc">Vínculos</button>
+        <button class="form-tab" data-ftab="exec">Indicadores e execução</button>
+      </div>
+      <div data-ftab-panel="ident">
+        <div class="form-section">
+          <h4>Identificação</h4>
+          <div class="field-grid">
+            <div class="field"><label for="objTituloInput">Título <span class="req">*</span></label><input id="objTituloInput"></div>
+            <div class="field"><label for="objCodigo">Código</label><input id="objCodigo"></div>
+          </div>
+          <div class="field"><label for="objDescricao">Descrição</label><textarea id="objDescricao"></textarea></div>
+          <div class="field-grid-3">
+            <div class="field"><label for="objPerspectiva">Perspectiva (BSC)</label>
+              <select id="objPerspectiva"><option value="financeira">Financeira</option><option value="clientes">Clientes</option><option value="processos">Processos internos</option><option value="aprendizado">Aprendizado e crescimento</option></select>
+            </div>
+            <div class="field"><label for="objTema">Tema estratégico</label><select id="objTema"><option value="">—</option></select></div>
+            <div class="field"><label for="objHorizonte">Horizonte (prazo)</label><input id="objHorizonte" type="date"></div>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label for="objResponsavel">Responsável</label><input id="objResponsavel"></div>
+            <div class="field"><label for="objStatus">Status</label>
+              <select id="objStatus"><option value="ativo">Ativo</option><option value="suspenso">Suspenso</option><option value="concluido">Concluído</option></select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-ftab-panel="vinc" class="hidden">
+        <div class="form-section">
+          <h4>Relações de causa-efeito (mapa estratégico)</h4>
+          <div class="activity-list" id="objLinks"></div>
+          <div class="badge-row" style="margin-top:10px">
+            <select id="objLinkAlvo" style="flex:1"></select>
+            <select id="objLinkSentido" style="width:auto"><option value="to">Este objetivo contribui para →</option><option value="from">← Este objetivo depende de</option></select>
+            <button class="btn small primary" id="btnAddLink">＋ Vincular</button>
+          </div>
+        </div>
+        <div class="form-section">
+          <h4>Processos da operação vinculados</h4>
+          <div class="activity-list" id="objProcessos"></div>
+          <div class="badge-row" style="margin-top:10px">
+            <select id="objProcessoSelect" style="flex:1"></select>
+            <button class="btn small primary" id="btnAddProcesso">＋ Vincular processo</button>
+          </div>
+        </div>
+      </div>
+      <div data-ftab-panel="exec" class="hidden">
+        <div class="section-label">Indicadores do objetivo</div>
+        <div class="activity-list" id="objIndicadores"></div>
+        <div class="section-label">Iniciativas vinculadas</div>
+        <div class="activity-list" id="objIniciativas"></div>
+        <div class="section-label">Planos de ação</div>
+        <div class="activity-list" id="objPlanos"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-left"><button class="btn danger" id="objExcluir">Excluir</button></div>
+      <div class="foot-right">
+        <button class="btn" data-close="modalObjetivo">Cancelar</button>
+        <button class="btn primary" id="objSalvar">Salvar objetivo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalMapa">
+  <div class="modal full">
+    <div class="modal-head"><div><h2>Mapa estratégico</h2><p>Cadeia de valor: aprendizado → processos → clientes → financeira.</p></div><button class="close" data-close="modalMapa">×</button></div>
+    <div class="modal-body scroll" id="mapaCompleto"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalIniciativa">
+  <div class="modal wide">
+    <div class="modal-head"><div><h2 id="iniModalTitulo">Iniciativa estratégica</h2><p>IE vinculada a objetivos e fatores SWOT.</p></div><button class="close" data-close="modalIniciativa">×</button></div>
+    <div class="modal-body">
+      <div class="form-error hidden" id="iniErro"></div>
+      <input type="hidden" id="iniId">
+      <div class="form-tabs">
+        <button class="form-tab active" data-ftab="ident">Identificação</button>
+        <button class="form-tab" data-ftab="vinc">Vínculos</button>
+        <button class="form-tab" data-ftab="plan">Planos de ação</button>
+      </div>
+      <div data-ftab-panel="ident">
+        <div class="form-section">
+          <h4>Identificação</h4>
+          <div class="field-grid">
+            <div class="field"><label for="iniModalTituloInput">Título <span class="req">*</span></label><input id="iniModalTituloInput"></div>
+            <div class="field"><label for="iniCodigo">Código</label><input id="iniCodigo"></div>
+          </div>
+          <div class="field"><label for="iniModalDescricao">Descrição</label><textarea id="iniModalDescricao"></textarea></div>
+          <div class="field"><label for="iniResultado">Resultado esperado</label><textarea id="iniResultado"></textarea></div>
+          <div class="field-grid-3">
+            <div class="field"><label for="iniOrigem">Origem</label>
+              <select id="iniOrigem"><option value="swot">Cruzamento SWOT</option><option value="manual">Manual</option><option value="cenario">Cenário</option><option value="porter">Porter</option></select>
+            </div>
+            <div class="field"><label for="iniImpactoModal">Impacto (1–5)</label><input id="iniImpactoModal" type="number" min="1" max="5" value="3"></div>
+            <div class="field"><label for="iniEsforcoModal">Esforço (1–5)</label><input id="iniEsforcoModal" type="number" min="1" max="5" value="3"></div>
+          </div>
+          <div class="field-grid-3">
+            <div class="field"><label for="iniResponsavelModal">Responsável</label><input id="iniResponsavelModal"></div>
+            <div class="field"><label for="iniInicio">Início</label><input id="iniInicio" type="date"></div>
+            <div class="field"><label for="iniPrazo">Prazo</label><input id="iniPrazo" type="date"></div>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label for="iniStatusModal">Status</label>
+              <select id="iniStatusModal"><option value="planejada">Planejada</option><option value="em_andamento">Em andamento</option><option value="concluida">Concluída</option><option value="suspensa">Suspensa</option><option value="cancelada">Cancelada</option></select>
+            </div>
+            <div class="field"><label for="iniProgresso">Progresso (%)</label><input id="iniProgresso" type="number" min="0" max="100" value="0"></div>
+          </div>
+        </div>
+      </div>
+      <div data-ftab-panel="vinc" class="hidden">
+        <div class="form-section">
+          <h4>Objetivo estratégico vinculado</h4>
+          <div class="field"><select id="iniObjetivoModal"></select></div>
+        </div>
+        <div class="form-section">
+          <h4>Fatores SWOT de origem</h4>
+          <div id="iniSwotLinks" class="badge-row"></div>
+        </div>
+      </div>
+      <div data-ftab-panel="plan" class="hidden">
+        <div class="section-label">Planos de ação desta iniciativa</div>
+        <div class="activity-list" id="iniPlanos"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-left"><button class="btn danger" id="iniExcluir">Excluir</button></div>
+      <div class="foot-right">
+        <button class="btn" data-close="modalIniciativa">Cancelar</button>
+        <button class="btn primary" id="iniSalvar">Salvar iniciativa</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalPlano">
+  <div class="modal wide">
+    <div class="modal-head"><div><h2 id="planoTitulo">Plano de ação</h2><p>Etapas de execução de um OE ou iniciativa.</p></div><button class="close" data-close="modalPlano">×</button></div>
+    <div class="modal-body">
+      <div class="form-error hidden" id="planoErro"></div>
+      <input type="hidden" id="planoId">
+      <div class="form-tabs">
+        <button class="form-tab active" data-ftab="ident">Identificação</button>
+        <button class="form-tab" data-ftab="etapas">Etapas</button>
+      </div>
+      <div data-ftab-panel="ident">
+        <div class="form-section">
+          <h4>Identificação</h4>
+          <div class="field-grid">
+            <div class="field"><label for="planoTituloInput">Título <span class="req">*</span></label><input id="planoTituloInput"></div>
+            <div class="field"><label for="planoCodigo">Código</label><input id="planoCodigo"></div>
+          </div>
+          <div class="field"><label for="planoDescricao">Descrição</label><textarea id="planoDescricao"></textarea></div>
+          <div class="field-grid">
+            <div class="field"><label for="planoObjetivo">Objetivo estratégico (OE)</label><select id="planoObjetivo"></select></div>
+            <div class="field"><label for="planoIniciativa">Iniciativa estratégica (IE)</label><select id="planoIniciativa"></select></div>
+          </div>
+          <div class="field-grid-3">
+            <div class="field"><label for="planoResponsavel">Responsável</label><input id="planoResponsavel"></div>
+            <div class="field"><label for="planoInicio">Início</label><input id="planoInicio" type="date"></div>
+            <div class="field"><label for="planoPrazo">Prazo</label><input id="planoPrazo" type="date"></div>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label for="planoPrioridade">Prioridade</label>
+              <select id="planoPrioridade"><option value="alta">Alta</option><option value="media" selected>Média</option><option value="baixa">Baixa</option></select>
+            </div>
+            <div class="field"><label for="planoStatus">Status</label>
+              <select id="planoStatus"><option value="planejado">Planejado</option><option value="em_andamento">Em andamento</option><option value="concluido">Concluído</option><option value="atrasado">Atrasado</option><option value="cancelado">Cancelado</option></select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-ftab-panel="etapas" class="hidden">
+        <div class="section-label">Etapas do plano</div>
+        <div class="table-wrap"><table class="compact"><thead><tr><th>Etapa</th><th>Responsável</th><th>Prazo</th><th>Status</th><th></th></tr></thead><tbody id="planoEtapasTabela"></tbody></table></div>
+        <div class="badge-row" style="margin-top:10px">
+          <input id="etapaDescricao" placeholder="Nova etapa" style="flex:2;min-width:180px">
+          <input id="etapaResponsavel" placeholder="Responsável" style="width:130px">
+          <input id="etapaPrazo" type="date" style="width:150px">
+          <button class="btn small primary" id="btnAddEtapa">＋ Adicionar</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-left"><button class="btn danger" id="planoExcluir">Excluir</button></div>
+      <div class="foot-right">
+        <button class="btn" data-close="modalPlano">Cancelar</button>
+        <button class="btn primary" id="planoSalvar">Salvar plano</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalIndicador">
+  <div class="modal wide">
+    <div class="modal-head"><div><h2 id="indModalTitulo">Indicador estratégico</h2><p>Meta, apuração e histórico de resultados reais.</p></div><button class="close" data-close="modalIndicador">×</button></div>
+    <div class="modal-body">
+      <div class="form-error hidden" id="indErro"></div>
+      <input type="hidden" id="indId">
+      <div class="form-tabs">
+        <button class="form-tab active" data-ftab="def">Definição</button>
+        <button class="form-tab" data-ftab="meta">Meta e apuração</button>
+        <button class="form-tab" data-ftab="res">Resultados</button>
+      </div>
+      <div data-ftab-panel="def">
+        <div class="form-section">
+          <h4>Definição</h4>
+          <div class="field-grid">
+            <div class="field"><label for="indNome">Nome <span class="req">*</span></label><input id="indNome"></div>
+            <div class="field"><label for="indObjetivo">Objetivo estratégico</label><select id="indObjetivo"></select></div>
+          </div>
+          <div class="field"><label for="indDescricao">Descrição</label><textarea id="indDescricao"></textarea></div>
+          <div class="field"><label for="indFormula">Fórmula de cálculo</label><textarea id="indFormula"></textarea></div>
+        </div>
+      </div>
+      <div data-ftab-panel="meta" class="hidden">
+        <div class="form-section">
+          <h4>Meta e apuração</h4>
+          <div class="field-grid-3">
+            <div class="field"><label for="indUnidade">Unidade</label><input id="indUnidade" placeholder="Ex.: R$, %, un."></div>
+            <div class="field"><label for="indPolaridade">Polaridade</label>
+              <select id="indPolaridade"><option value="maior_melhor">Quanto maior, melhor</option><option value="menor_melhor">Quanto menor, melhor</option></select>
+            </div>
+            <div class="field"><label for="indMeta">Meta</label><input id="indMeta"></div>
+          </div>
+          <div class="field-grid-3">
+            <div class="field"><label for="indBaseline">Linha de base</label><input id="indBaseline"></div>
+            <div class="field"><label for="indFrequencia">Frequência</label>
+              <select id="indFrequencia"><option value="diaria">Diária</option><option value="semanal">Semanal</option><option value="quinzenal">Quinzenal</option><option value="mensal" selected>Mensal</option><option value="bimestral">Bimestral</option><option value="trimestral">Trimestral</option><option value="semestral">Semestral</option><option value="anual">Anual</option></select>
+            </div>
+            <div class="field"><label for="indResponsavel">Responsável</label><input id="indResponsavel"></div>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label for="indFonte">Fonte de dados</label><textarea id="indFonte"></textarea></div>
+            <div class="field"><label for="indStatus">Status</label>
+              <select id="indStatus"><option value="ativo">Ativo</option><option value="inativo">Inativo</option></select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-ftab-panel="res" class="hidden">
+        <div class="section-label">Histórico de resultados</div>
+        <svg class="chart" id="indChart"></svg>
+        <div class="table-wrap"><table class="compact"><thead><tr><th>Referência</th><th>Resultado</th><th>Observações</th><th>Registrado em</th><th></th></tr></thead><tbody id="indResultados"></tbody></table></div>
+        <div class="badge-row" style="margin-top:10px">
+          <input id="indResData" type="date" style="width:150px">
+          <input id="indResPeriodo" placeholder="Período (ex.: 2026)" style="width:110px">
+          <input id="indResValor" placeholder="Resultado" style="width:110px">
+          <input id="indResNotas" placeholder="Observações" style="flex:1;min-width:130px">
+          <button class="btn small primary" id="btnAddResultado">＋ Registrar</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-left"><button class="btn danger" id="indExcluir">Excluir</button></div>
+      <div class="foot-right">
+        <button class="btn" data-close="modalIndicador">Cancelar</button>
+        <button class="btn primary" id="indSalvar">Salvar indicador</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="notice-area" id="noticeArea"></div>
+<script src="/static/js/fa-workspace.js"></script>
+<script src="/static/js/fa-core.js"></script>
+<script src="/static/js/fa-estrategia.js"></script>
+</body>
+</html>

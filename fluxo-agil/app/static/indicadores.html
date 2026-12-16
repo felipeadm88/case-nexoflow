@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fluxo Ágil — Indicadores</title>
+<link rel="stylesheet" href="/static/css/fa-processos.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">FA</div><div>Fluxo Ágil<small>Gestão de Projetos, Processos e Operações</small></div></div>
+  <nav class="topnav">
+    <a href="/">▣ Projetos</a>
+    <a href="/processos">⚙ Processos</a>
+    <a href="/estrategia">◆ Estratégia</a>
+    <a href="/indicadores" class="active">▥ Indicadores</a>
+  </nav>
+  <div class="top-actions"><div class="avatar">FA</div></div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="side-title">INDICADORES</div>
+  <button class="side-link active" data-target="visao"><span class="ico">▦</span>Visão geral</button>
+  <button class="side-link" data-target="listaIndicadores"><span class="ico">▥</span>Indicadores de processos</button>
+  <button class="side-link" data-target="metas"><span class="ico">◎</span>Metas e tendências</button>
+  <button class="side-link" data-target="historico"><span class="ico">◫</span>Resultados históricos</button>
+  <button class="side-link" data-target="desempenho"><span class="ico">⌘</span>Desempenho por processo</button>
+  <div class="side-note"><b>Indicadores</b><br><br>Resultados apurados, metas e tendências. Nada é inventado: tudo vem dos registros reais.</div>
+</aside>
+
+<main id="visao">
+  <div class="page-head">
+    <div><h1>Indicadores</h1><div class="subtitle">Visão transversal de desempenho de projetos, processos e operações.</div></div>
+    <div class="actions"><button class="btn primary" id="btnNovoIndicador">＋ Novo indicador</button></div>
+  </div>
+
+  <section class="kpis" style="grid-template-columns:repeat(4,minmax(140px,1fr))">
+    <div class="card kpi"><div class="kpi-icon purple">▥</div><div><strong id="indTotal">0</strong><span>Indicadores cadastrados</span></div></div>
+    <div class="card kpi"><div class="kpi-icon green">✓</div><div><strong id="indMeta">0</strong><span>Na meta</span></div></div>
+    <div class="card kpi"><div class="kpi-icon orange">!</div><div><strong id="indAtencao">0</strong><span>Em atenção</span></div></div>
+    <div class="card kpi"><div class="kpi-icon red">✕</div><div><strong id="indFora">0</strong><span>Fora da meta</span></div></div>
+  </section>
+
+  <section class="card" id="listaIndicadores" style="margin-bottom:16px">
+    <div class="card-head"><div><h2>Indicadores de processos</h2><p>Resultado atual, meta e situação — clique para ver a evolução.</p></div></div>
+    <div class="card-body table-wrap" id="tabelaIndicadores">
+      <div class="empty-hint">Nenhum indicador cadastrado.</div>
+    </div>
+  </section>
+
+  <section class="card" id="metas" style="margin-bottom:16px">
+    <div class="card-head"><div><h2>Metas e tendências</h2><p>Evolução dos resultados registrados por indicador.</p></div></div>
+    <div class="card-body" id="tendencias">
+      <div class="empty-hint">Selecione um indicador para acompanhar sua evolução.</div>
+    </div>
+  </section>
+
+  <section class="card" id="historico" style="margin-bottom:16px">
+    <div class="card-head"><div><h2>Resultados históricos</h2><p>Todos os resultados apurados, em ordem cronológica.</p></div></div>
+    <div class="card-body table-wrap" id="tabelaHistorico">
+      <div class="empty-hint">Nenhum resultado registrado ainda.</div>
+    </div>
+  </section>
+
+  <section class="card" id="desempenho">
+    <div class="card-head"><div><h2>Desempenho por processo</h2><p>Consolidação de indicadores por processo.</p></div></div>
+    <div class="card-body table-wrap" id="tabelaProcessos">
+      <div class="empty-hint">Sem processos com indicadores.</div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <div class="card-head"><div><h2>Indicadores de projetos</h2><p>Métricas do módulo de projetos.</p></div></div>
+    <div class="card-body">
+      <div class="empty-hint">O módulo de projetos ainda não possui indicadores próprios cadastrados. As tarefas e sprints permanecem gerenciadas no Quadro Kanban — acesse em “Projetos”.</div>
+    </div>
+  </section>
+
+  <div class="footer-note">Fluxo Ágil — Indicadores · resultados exibidos conforme registrados no sistema.</div>
+</main>
+</div>
+
+<div class="modal-backdrop" id="modalIndicador">
+  <div class="modal wide">
+    <div class="modal-head"><div><h2 id="indicadorModalTitle">Indicador</h2><p>Evolução, meta e resultados históricos.</p></div><button class="close" data-close="modalIndicador">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="indicadorId">
+      <dl class="kv" id="indicadorDados"></dl>
+      <div class="section-label">Gráfico de evolução</div>
+      <svg class="chart" id="indicadorChart"></svg>
+      <div class="section-label">Histórico de resultados</div>
+      <div class="table-wrap"><table class="compact"><thead><tr><th>Referência</th><th>Resultado</th><th>Observações</th><th>Registrado em</th></tr></thead><tbody id="indicadorResultados"></tbody></table></div>
+      <div class="section-label">Registrar resultado apurado</div>
+      <div class="badge-row">
+        <input id="resultadoData" type="date" style="width:150px">
+        <input id="resultadoPeriodo" placeholder="Período (ex.: 2026-12)" style="width:130px">
+        <input id="resultadoValor" placeholder="Resultado" style="width:120px">
+        <input id="resultadoNotas" placeholder="Observações" style="flex:1;min-width:140px">
+        <button class="btn small primary" id="resultadoAdicionar">＋ Registrar</button>
+      </div>
+      <div class="hint">Registre apenas valores reais apurados. O sistema não inventa resultados.</div>
+    </div>
+    <div class="modal-foot"><button class="btn primary" data-close="modalIndicador">Fechar</button></div>
+  </div>
+</div>
+
+<div class="notice-area" id="noticeArea"></div>
+<script src="/static/js/fa-workspace.js"></script>
+<script src="/static/js/fa-core.js"></script>
+<script src="/static/js/fa-indicadores.js"></script>
+</body>
+</html>

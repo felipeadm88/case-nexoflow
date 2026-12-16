@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fluxo Ágil — Wireframe Gestão por Processos</title>
+<style>
+:root{
+  --bg:#f5f6fb;--surface:#fff;--ink:#20243a;--muted:#737b91;--line:#e5e8f1;
+  --purple:#6954c8;--purple-soft:#f0edff;--blue:#3478df;--blue-soft:#edf4ff;
+  --green:#249568;--green-soft:#eaf7f0;--orange:#c78020;--orange-soft:#fff5e6;
+  --red:#c94c57;--red-soft:#fff0f1;--shadow:0 5px 20px rgba(36,42,75,.06);
+  --radius:14px;
+}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
+button,input,select{font:inherit} button{cursor:pointer}
+.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:19px}.logo{width:42px;height:42px;border-radius:13px;background:var(--purple);color:#fff;display:grid;place-items:center;font-weight:800}
+.brand small{display:block;color:var(--muted);font-size:11px;font-weight:450}
+.topnav{display:flex;gap:8px}.topnav button,.btn{border:1px solid var(--line);background:#fff;padding:10px 14px;border-radius:10px;color:var(--ink);font-weight:650}
+.topnav button.active,.btn.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+.top-actions{display:flex;gap:9px;align-items:center}.avatar{background:#eeeaff;color:var(--purple);border-radius:50%;width:36px;height:36px;display:grid;place-items:center;font-weight:750}
+.layout{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:calc(100vh - 72px)}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:22px 14px}
+.side-title{font-weight:750;margin:4px 10px 14px}.side-link{display:flex;align-items:center;gap:11px;padding:11px 12px;margin:3px 0;border-radius:9px;color:#596078;font-weight:600;text-decoration:none}
+.side-link.active{background:var(--purple-soft);color:var(--purple)}.side-link .ico{width:20px;text-align:center;font-size:16px}
+.side-note{margin:24px 5px 0;padding:14px;border:1px solid #e8e3ff;background:#faf9ff;border-radius:12px;color:#65617b;font-size:12px}
+main{padding:25px 28px;min-width:0;max-width:1600px;width:100%;margin:auto}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.5px}.subtitle{color:var(--muted)}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:12px;margin-bottom:17px}
+.kpi{padding:15px 16px;display:flex;align-items:center;gap:12px}.kpi-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:19px}
+.kpi strong{font-size:24px;display:block;line-height:1.15}.kpi span{font-size:12px;color:var(--muted)}
+.purple{background:var(--purple-soft);color:var(--purple)}.blue{background:var(--blue-soft);color:var(--blue)}.green{background:var(--green-soft);color:var(--green)}.orange{background:var(--orange-soft);color:var(--orange)}.red{background:var(--red-soft);color:var(--red)}
+.grid-main{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-bottom:16px}
+.card-head{padding:17px 19px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.card-head h2{font-size:16px;margin:0}.card-head p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.card-body{padding:0 18px 18px}
+.pill{display:inline-flex;padding:4px 9px;border-radius:30px;font-size:11px;font-weight:700;white-space:nowrap}.pill.green{background:var(--green-soft);color:var(--green)}.pill.blue{background:var(--blue-soft);color:var(--blue)}.pill.orange{background:var(--orange-soft);color:var(--orange)}.pill.purple{background:var(--purple-soft);color:var(--purple)}.pill.red{background:var(--red-soft);color:var(--red)}
+.process-tree{display:grid;gap:8px}.tree-level{border-radius:11px;padding:12px;border:1px solid var(--line)}
+.tree-level h3{font-size:12px;margin:0 0 9px;color:#626b83;text-transform:uppercase;letter-spacing:.4px}
+.tree-items{display:flex;gap:8px;flex-wrap:wrap}.tree-item{background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-weight:650;font-size:12px;flex:1;min-width:130px}
+.tree-item small{display:block;color:var(--muted);font-weight:450;margin-top:3px}
+.level-strategy{background:#f5f2ff;border-color:#e5ddff}.level-main{background:#eef5ff;border-color:#dce9ff}.level-support{background:#eff8f1;border-color:#d9efdf}
+.cycle-layout{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:center}
+.cycle{width:180px;height:180px;border-radius:50%;margin:auto;position:relative;background:conic-gradient(var(--blue) 0 25%,var(--green) 25% 50%,#e7a52e 50% 75%,var(--purple) 75% 100%);display:grid;place-items:center}
+.cycle:before{content:"";position:absolute;width:92px;height:92px;border-radius:50%;background:#fff}
+.cycle b{z-index:1;text-align:center;font-size:16px}.cycle b small{display:block;font-size:10px;color:var(--muted);font-weight:500}
+.cycle-legend{display:grid;gap:8px}.legend-row{display:flex;align-items:center;gap:8px;font-size:12px}.dot{width:9px;height:9px;border-radius:50%}
+.improvement{border:1px solid var(--line);border-radius:10px;padding:11px;margin-top:10px}.improvement strong{font-size:12px;display:block}.improvement small{color:var(--muted)}
+.lower-grid{display:grid;grid-template-columns:.85fr 1.5fr;gap:16px}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}th{text-align:left;color:var(--muted);font-weight:650;background:#fafbfe}th,td{padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}td:first-child{font-weight:650}
+.text-link{border:0;background:none;color:var(--purple);font-weight:700;padding:5px 0}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);padding:0 18px}.tab{border:0;background:none;padding:11px 12px;color:var(--muted);font-weight:650;border-bottom:2px solid transparent}.tab.active{color:var(--purple);border-color:var(--purple)}
+.toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:13px 18px}.toolbar select,.toolbar input{border:1px solid var(--line);border-radius:8px;padding:9px;background:#fff;color:var(--ink)}
+.activity-list{display:grid;gap:8px}.activity{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.activity strong{font-size:12px;display:block}.activity small{color:var(--muted)}
+.progress{height:7px;background:#edf0f6;border-radius:9px;overflow:hidden;width:100px}.progress i{display:block;height:100%;background:var(--green);border-radius:9px}
+.section-label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:750;margin:3px 0 9px}
+.empty-hint{padding:15px;background:#fafbfe;border:1px dashed #d9deea;border-radius:10px;color:var(--muted);font-size:12px}
+.footer-note{margin:16px 0;color:var(--muted);font-size:11px;text-align:center}
+.btn.small{padding:7px 10px;font-size:12px}.btn.ghost{background:#fff}
+.hidden{display:none!important}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.grid-main,.lower-grid{grid-template-columns:1fr}.topnav{display:none}}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.sidebar{display:none}main{padding:18px 12px}.topbar{padding:0 14px}.kpis{grid-template-columns:repeat(2,1fr)}.page-head{display:block}.actions{margin-top:12px}.cycle-layout{grid-template-columns:1fr}.activity{grid-template-columns:1fr auto}.activity .progress{display:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">FA</div><div>Fluxo Ágil<small>Gestão de Projetos, Processos e Operações</small></div></div>
+  <nav class="topnav">
+    <button>▣ Projetos</button><button class="active">⚙ Processos</button><button>▥ Indicadores</button>
+  </nav>
+  <div class="top-actions"><button class="btn">⌕</button><button class="btn">♧</button><div class="avatar">CR</div></div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <div class="side-title">PROCESSOS</div>
+  <a class="side-link active" href="#visao"><span class="ico">▦</span>Visão geral</a>
+  <a class="side-link" href="#arquitetura"><span class="ico">⌘</span>Arquitetura</a>
+  <a class="side-link" href="#cadastro"><span class="ico">▤</span>Processos</a>
+  <a class="side-link" href="#operacao"><span class="ico">⟳</span>Operações e rotinas</a>
+  <a class="side-link" href="#pdca"><span class="ico">◉</span>PDCA / SDCA</a>
+  <a class="side-link" href="#indicadores"><span class="ico">▥</span>Indicadores</a>
+  <a class="side-link" href="#documentos"><span class="ico">▧</span>POPs e checklists</a>
+  <a class="side-link" href="#riscos"><span class="ico">⚠</span>Riscos e ocorrências</a>
+  <div class="side-note"><b>Gestão por processos</b><br><br>Gerencie fluxos permanentes, acompanhe resultados e mantenha padrões operacionais.</div>
+</aside>
+<main id="visao">
+  <div class="page-head">
+    <div><h1>Processos e Operações</h1><div class="subtitle">Gestão contínua do negócio com BPM, indicadores e melhoria contínua.</div></div>
+    <div class="actions"><button class="btn">⇩ Exportar relatório</button><button class="btn primary" onclick="alert('Wireframe: abrir cadastro de processo')">＋ Novo processo</button></div>
+  </div>
+
+  <section class="kpis">
+    <div class="card kpi"><div class="kpi-icon purple">⌘</div><div><strong>12</strong><span>Processos ativos</span></div></div>
+    <div class="card kpi"><div class="kpi-icon blue">▤</div><div><strong>38</strong><span>Atividades previstas</span></div></div>
+    <div class="card kpi"><div class="kpi-icon green">✓</div><div><strong>92%</strong><span>Conformidade operacional</span></div></div>
+    <div class="card kpi"><div class="kpi-icon orange">⟳</div><div><strong>4</strong><span>Ciclos de melhoria ativos</span></div></div>
+    <div class="card kpi"><div class="kpi-icon red">!</div><div><strong>3</strong><span>Desvios / atrasos</span></div></div>
+  </section>
+
+  <section class="grid-main">
+    <div class="card" id="arquitetura">
+      <div class="card-head"><div><h2>⌘ Arquitetura de Processos</h2><p>Visão hierárquica: gestão, processos principais e processos de apoio.</p></div><button class="btn small">Ver estrutura completa ↗</button></div>
+      <div class="card-body process-tree">
+        <div class="tree-level level-strategy"><h3>Processos de gestão · estratégicos</h3><div class="tree-items"><div class="tree-item">◎ Planejamento e Estratégia<small>Metas e direcionamento</small></div><div class="tree-item">▥ Gestão de Indicadores<small>Monitoramento de resultados</small></div><div class="tree-item">⟳ Melhoria Contínua<small>PDCA e SDCA</small></div></div></div>
+        <div class="tree-level level-main"><h3>Processos principais · finalísticos</h3><div class="tree-items"><div class="tree-item">♧ Aquisição de Leads<small>Captação de oportunidades</small></div><div class="tree-item">☏ Atendimento e Qualificação<small>Relacionamento inicial</small></div><div class="tree-item">▣ Conversão<small>Agenda e venda</small></div><div class="tree-item">♡ Entrega do Serviço<small>Atendimento / terapia</small></div></div></div>
+        <div class="tree-level level-support"><h3>Processos de apoio</h3><div class="tree-items"><div class="tree-item">↗ Marketing e Tráfego<small>Google Ads</small></div><div class="tree-item">▤ Conteúdo e Páginas<small>Landing pages</small></div><div class="tree-item">⚙ Tecnologia e Sistemas<small>Infraestrutura</small></div><div class="tree-item">▣ Financeiro e Administração<small>Suporte organizacional</small></div></div></div>
+      </div>
+    </div>
+    <div class="card" id="pdca">
+      <div class="card-head"><div><h2>◉ Ciclo de gestão e melhoria</h2><p>PDCA para melhorar; SDCA para manter padrões.</p></div><button class="btn small">Ver ciclos</button></div>
+      <div class="card-body cycle-layout">
+        <div><div class="cycle"><b>PDCA<small>Melhoria contínua</small></b></div><div class="cycle-legend" style="margin-top:12px"><div class="legend-row"><i class="dot" style="background:var(--blue)"></i> Plan · Planejar</div><div class="legend-row"><i class="dot" style="background:var(--green)"></i> Do · Executar</div><div class="legend-row"><i class="dot" style="background:#e7a52e"></i> Check · Verificar</div><div class="legend-row"><i class="dot" style="background:var(--purple)"></i> Act · Agir</div></div></div>
+        <div><div class="section-label">Ciclos ativos</div><div class="improvement"><strong>Reduzir custo por lead — Google Ads</strong><small>CHECK · Verificando resultados</small><div class="progress" style="width:100%;margin-top:9px"><i style="width:70%"></i></div></div><div class="improvement"><strong>Padronizar relatório mensal</strong><small>PLAN · Planejamento</small><div class="progress" style="width:100%;margin-top:9px"><i style="width:25%"></i></div></div><div class="improvement"><strong>Manter padrão de monitoramento</strong><small>SDCA · DO · Em execução</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lower-grid">
+    <div class="card" id="cadastro">
+      <div class="card-head"><div><h2>Processos cadastrados</h2><p>Responsáveis, classificação e situação.</p></div><button class="btn small">＋ Novo</button></div>
+      <div class="card-body table-wrap"><table><thead><tr><th>Processo</th><th>Tipo</th><th>Status</th></tr></thead><tbody>
+        <tr><td>Marketing e Tráfego Pago</td><td><span class="pill purple">Apoio</span></td><td><span class="pill green">Ativo</span></td></tr>
+        <tr><td>Aquisição de Leads</td><td><span class="pill blue">Principal</span></td><td><span class="pill green">Ativo</span></td></tr>
+        <tr><td>Atendimento e Qualificação</td><td><span class="pill blue">Principal</span></td><td><span class="pill green">Ativo</span></td></tr>
+        <tr><td>Gestão de Indicadores</td><td><span class="pill purple">Gestão</span></td><td><span class="pill green">Ativo</span></td></tr>
+        <tr><td>Financeiro</td><td><span class="pill purple">Apoio</span></td><td><span class="pill orange">Em revisão</span></td></tr>
+      </tbody></table><button class="text-link">Ver todos os processos →</button></div>
+    </div>
+    <div class="card" id="operacao">
+      <div class="card-head"><div><h2>Operação: Gestão de Google Ads</h2><p>Rotinas recorrentes vinculadas ao processo selecionado.</p></div><span class="pill green">Operação ativa</span></div>
+      <div class="tabs"><button class="tab active" onclick="showTab('rotinas',this)">Rotinas</button><button class="tab" onclick="showTab('agenda',this)">Agenda</button><button class="tab" onclick="showTab('historico',this)">Histórico</button><button class="tab" onclick="showTab('fluxo',this)">Fluxo BPMN</button></div>
+      <div class="toolbar"><select aria-label="Processo"><option>Marketing e Tráfego Pago</option><option>Atendimento e Qualificação</option></select><button class="btn small primary">＋ Nova atividade</button></div>
+      <div class="card-body" id="rotinas">
+        <div class="section-label">Atividades recorrentes · Dezembro 2026</div>
+        <div class="activity-list">
+          <div class="activity"><div><strong>Monitorar campanhas e alertas</strong><small>Diária · Responsável: Camilla</small></div><span class="pill green">Concluída hoje</span><div class="progress"><i style="width:100%"></i></div></div>
+          <div class="activity"><div><strong>Revisar termos de pesquisa</strong><small>Semanal · Próxima execução: 11/12</small></div><span class="pill blue">Programada</span><div class="progress"><i style="width:0%"></i></div></div>
+          <div class="activity"><div><strong>Revisar orçamento das campanhas</strong><small>Semanal · Próxima execução: 12/12</small></div><span class="pill orange">Pendente</span><div class="progress"><i style="width:0%"></i></div></div>
+          <div class="activity"><div><strong>Elaborar relatório de desempenho</strong><small>Mensal · Prazo: 31/12</small></div><span class="pill blue">Programada</span><div class="progress"><i style="width:0%"></i></div></div>
+        </div>
+        <div class="empty-hint" style="margin-top:12px">Cada execução gera uma ocorrência própria, com responsável, prazo, evidência e histórico. Ao concluir, a próxima ocorrência é gerada conforme a recorrência.</div>
+      </div>
+      <div class="card-body hidden" id="agenda"><div class="empty-hint">Agenda operacional: calendário de ocorrências diárias, semanais e mensais.</div></div>
+      <div class="card-body hidden" id="historico"><div class="empty-hint">Histórico: execuções concluídas, resultados, evidências e desvios registrados por período.</div></div>
+      <div class="card-body hidden" id="fluxo"><div class="empty-hint">Fluxo BPMN: evento inicial → planejar campanhas → configurar → monitorar → analisar resultados → evento de continuidade.</div></div>
+    </div>
+  </section>
+
+  <section class="grid-main" style="margin-top:16px">
+    <div class="card" id="indicadores">
+      <div class="card-head"><div><h2>Indicadores do processo</h2><p>Desempenho da operação de Google Ads.</p></div><button class="btn small">＋ Indicador</button></div>
+      <div class="card-body table-wrap"><table><thead><tr><th>Indicador</th><th>Atual</th><th>Meta</th><th>Situação</th></tr></thead><tbody>
+        <tr><td>Custo por lead (CPL)</td><td>R$ 18,40</td><td>≤ R$ 20,00</td><td><span class="pill green">Na meta</span></td></tr>
+        <tr><td>Taxa de conversão</td><td>4,8%</td><td>≥ 5,0%</td><td><span class="pill orange">Atenção</span></td></tr>
+        <tr><td>Leads gerados</td><td>126</td><td>120</td><td><span class="pill green">Na meta</span></td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="card" id="documentos">
+      <div class="card-head"><div><h2>Padronização e qualidade</h2><p>Documentos e controles vinculados ao processo.</p></div><button class="btn small">＋ Novo documento</button></div>
+      <div class="card-body activity-list">
+        <div class="activity"><div><strong>POP — Monitoramento de campanhas</strong><small>Versão 1.2 · Revisado em 02/12/2026</small></div><span class="pill green">Vigente</span><button class="btn small">Abrir</button></div>
+        <div class="activity"><div><strong>Checklist — Revisão semanal</strong><small>8 itens · 1 obrigatório pendente</small></div><span class="pill blue">Ativo</span><button class="btn small">Abrir</button></div>
+        <div class="activity"><div><strong>Registro de não conformidades</strong><small>Ocorrências vinculadas ao processo</small></div><span class="pill orange">2 abertas</span><button class="btn small">Abrir</button></div>
+      </div>
+    </div>
+  </section>
+  <div class="footer-note">Wireframe conceitual — dados ilustrativos, não representam registros reais. Interface de referência para implementação.</div>
+</main>
+</div>
+<script>
+function showTab(id,button){
+  ['rotinas','agenda','historico','fluxo'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));button.classList.add('active');
+}
+</script>
+</body>
+</html>

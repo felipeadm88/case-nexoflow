@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fluxo Ágil — Processos</title>
+<link rel="stylesheet" href="/static/css/fa-processos.css?v=tree-routines-2">
+<link rel="stylesheet" href="/static/vendor/bpmn-js/assets/diagram-js.css">
+<link rel="stylesheet" href="/static/vendor/bpmn-js/assets/bpmn-font/css/bpmn-embedded.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">FA</div><div>Fluxo Ágil<small>Gestão de Projetos, Processos e Operações</small></div></div>
+  <nav class="topnav">
+    <a href="/">▣ Projetos</a>
+    <a href="/processos" class="active">⚙ Processos</a>
+    <a href="/estrategia">◆ Estratégia</a>
+    <a href="/indicadores">▥ Indicadores</a>
+  </nav>
+  <div class="top-actions"><button class="btn" id="btnExportResumo" title="Exportar resumo em JSON">⇩</button><div class="avatar">FA</div></div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="side-title">PROCESSOS</div>
+  <button class="side-link active" data-pview="visao"><span class="ico">▦</span>Visão geral</button>
+  <a class="side-link" href="/atividades"><span class="ico">✓</span>Atividades</a>
+  <button class="side-link" data-pview="cadastro"><span class="ico">▤</span>Cadastro</button>
+  <button class="side-link" data-pview="bpmn"><span class="ico">⌘</span>BPMN</button>
+  <button class="side-link" data-pview="rotina"><span class="ico">⟳</span>Rotina</button>
+  <button class="side-link" data-pview="kpis"><span class="ico">▥</span>KPIs</button>
+  <button class="side-link" data-pview="melhoria"><span class="ico">◉</span>Melhoria</button>
+  <div class="side-note"><b>Gestão por processos</b><br><br>Processo permanente + BPMN + rotina + indicadores + melhoria.</div>
+</aside>
+
+<main id="visao">
+  <div class="page-head">
+    <div><h1>Processos</h1><div class="subtitle">Cadastro + BPMN + rotina + KPIs + melhoria para processos permanentes.</div></div>
+    <div class="actions">
+      <button class="btn" id="btnArquitetura">⌘ Ver estrutura completa</button>
+      <button class="btn primary" id="btnNovoProcesso">＋ Novo processo</button>
+    </div>
+  </div>
+
+  <!-- 12.1 Indicadores superiores -->
+  <section class="kpis" id="kpis">
+    <div class="card kpi"><div class="kpi-icon purple">⌘</div><div><strong id="kpiAtivos">0</strong><span>Processos/subprocessos ativos</span></div></div>
+    <div class="card kpi"><div class="kpi-icon blue">◈</div><div><strong id="kpiImplantacao">0</strong><span>Processos em implantação</span></div></div>
+    <div class="card kpi"><div class="kpi-icon blue">▤</div><div><strong id="kpiPrevistas">0</strong><span>Ocorrências previstas</span></div></div>
+    <div class="card kpi"><div class="kpi-icon red">!</div><div><strong id="kpiAtrasadas">0</strong><span>Ocorrências atrasadas</span></div></div>
+    <div class="card kpi"><div class="kpi-icon green">✓</div><div><strong id="kpiConformidade">—</strong><span>Conformidade operacional</span></div></div>
+    <div class="card kpi"><div class="kpi-icon orange">⟳</div><div><strong id="kpiCiclos">0</strong><span>Ciclos de melhoria ativos</span></div></div>
+  </section>
+
+  <section class="grid-main">
+    <!-- 12.2 Mapa de processos -->
+    <div class="card" id="arquitetura">
+      <div class="card-head"><div><h2>⌘ Arquitetura de Processos</h2><p>Visão hierárquica: gestão, processos principais e processos de apoio.</p></div><button class="btn small" id="btnVerEstrutura">Ver estrutura completa ↗</button></div>
+      <div class="card-body process-tree" id="processMap">
+        <div class="empty-hint">Nenhum processo cadastrado. Use “＋ Novo processo” para criar a arquitetura.</div>
+      </div>
+    </div>
+
+    <!-- 12.3 Ciclos de melhoria -->
+    <div class="card" id="pdca">
+      <div class="card-head"><div><h2>◉ Ciclo de gestão e melhoria</h2><p>PDCA para melhorar; SDCA para manter padrões.</p></div><button class="btn small" id="btnVerCiclos">Ver ciclos</button></div>
+      <div class="card-body">
+        <div class="cycle-layout">
+          <div><div class="cycle"><b>PDCA<small>Melhoria contínua</small></b></div>
+            <div class="cycle-legend" style="margin-top:12px">
+              <div class="legend-row"><i class="dot" style="background:var(--blue)"></i> Plan · Planejar</div>
+              <div class="legend-row"><i class="dot" style="background:var(--green)"></i> Do · Executar</div>
+              <div class="legend-row"><i class="dot" style="background:#e7a52e"></i> Check · Verificar</div>
+              <div class="legend-row"><i class="dot" style="background:var(--purple)"></i> Act · Agir</div>
+            </div>
+          </div>
+          <div>
+            <div class="mini-cards" style="grid-template-columns:1fr 1fr">
+              <div class="mini-card"><strong id="cicPdca">0</strong><span>PDCA em andamento</span></div>
+              <div class="mini-card"><strong id="cicSdca">0</strong><span>SDCA em acompanhamento</span></div>
+              <div class="mini-card"><strong id="cicConcluidos">0</strong><span>Melhorias concluídas</span></div>
+              <div class="mini-card"><strong id="cicDesvios">0</strong><span>Desvios identificados</span></div>
+            </div>
+            <div class="section-label">Ciclos ativos</div>
+            <div class="bulk-slot" id="bulkCiclos" style="margin-bottom:8px"></div>
+            <div id="ciclosAtivos"></div>
+            <button class="btn small primary" id="btnNovoCiclo" style="margin-top:10px">＋ Abrir ciclo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12.4 Desempenho operacional -->
+  <section class="card" id="desempenho" style="margin-bottom:16px">
+    <div class="card-head"><div><h2>Desempenho operacional</h2><p>Pendências, atrasos, indicadores fora da meta e processos com ocorrências.</p></div><button class="btn small" id="btnHistoricoRapido">Ver histórico de execução</button></div>
+    <div class="card-body">
+      <div class="mini-cards" id="desempenhoCards">
+        <div class="mini-card"><strong id="depPendentes">0</strong><span>Ocorrências pendentes</span></div>
+        <div class="mini-card"><strong id="depAtrasadas">0</strong><span>Ocorrências atrasadas</span></div>
+        <div class="mini-card"><strong id="depConcluidas">0</strong><span>Ocorrências concluídas</span></div>
+        <div class="mini-card"><strong id="depForaMeta">0</strong><span>KPIs fora da meta</span></div>
+        <div class="mini-card"><strong id="depOcorrencias">0</strong><span>Processos com ocorrências</span></div>
+      </div>
+      <div class="section-label">Próximas ocorrências</div>
+      <div class="table-wrap" id="proximasOcorrencias"></div>
+    </div>
+  </section>
+
+  <section class="lower-grid">
+    <!-- Cadastro de processos -->
+    <div class="card" id="cadastro">
+      <div class="card-head"><div><h2>Lista de processos</h2><p>Processos e subprocessos; categorias e grupos ficam na árvore.</p></div><button class="btn small" id="btnNovoProcesso2">＋ Novo</button></div>
+      <div class="bulk-slot" id="bulkProcessos" style="padding:0 18px 12px"></div>
+      <div class="card-body table-wrap" id="tabelaProcessos">
+        <div class="empty-hint">Nenhum processo cadastrado.</div>
+      </div>
+      <div style="padding:0 18px 14px"><button class="btn link" id="btnTodosProcessos">Ver todos os processos →</button></div>
+    </div>
+
+    <!-- Operação -->
+    <div class="card" id="operacao">
+      <div class="card-head">
+        <div><h2 id="operacaoTitulo">Rotina</h2><p>Rotinas recorrentes vinculadas ao processo selecionado.</p></div>
+        <span class="pill green" id="operacaoStatus">Selecione um processo</span>
+      </div>
+      <div class="toolbar">
+        <select id="operacaoProcesso" aria-label="Processo"></select>
+        <button class="btn small primary" id="btnNovaAtividade">＋ Nova rotina</button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-otab="rotinas">Rotinas recorrentes</button>
+        <button class="tab" data-otab="agenda">Agenda</button>
+        <button class="tab" data-otab="historico">Histórico</button>
+      </div>
+      <div class="card-body" id="otab-rotinas">
+        <div class="section-label" id="rotinasLabel">Rotinas recorrentes</div>
+        <div class="bulk-slot" id="bulkRotinas" style="margin-bottom:10px"></div>
+        <div class="activity-list" id="listaAtividades"></div>
+        <div class="empty-hint" style="margin-top:12px">Cada execução gera uma ocorrência própria, com responsável, prazo, evidência e histórico. Ao concluir, a próxima ocorrência é gerada conforme a recorrência — a ocorrência anterior nunca é reaberta.</div>
+      </div>
+      <div class="card-body hidden" id="otab-agenda">
+        <div class="toolbar" style="padding:0 0 12px">
+          <button class="btn small" id="calPrev">‹ Mês anterior</button>
+          <strong id="calTitulo"></strong>
+          <button class="btn small" id="calNext">Mês próximo ›</button>
+        </div>
+        <div class="cal" id="calendario"></div>
+        <div class="section-label">Filtros</div>
+        <div class="badge-row" id="agendaFiltros">
+          <button class="btn small" data-agf="todas">Todas</button>
+          <button class="btn small" data-agf="prevista">Previstas</button>
+          <button class="btn small" data-agf="em_execucao">Em execução</button>
+          <button class="btn small" data-agf="atrasada">Atrasadas</button>
+          <button class="btn small" data-agf="concluida">Concluídas</button>
+        </div>
+        <div class="bulk-slot" id="bulkAgenda" style="margin-top:12px"></div>
+        <div class="activity-list" id="agendaLista" style="margin-top:12px"></div>
+      </div>
+      <div class="card-body hidden" id="otab-historico">
+        <div class="toolbar" style="padding:0 0 12px">
+          <select id="histStatus">
+            <option value="">Todos os status</option>
+            <option value="concluida">Concluídas</option>
+            <option value="atrasada">Atrasadas</option>
+            <option value="em_execucao">Em execução</option>
+            <option value="cancelada">Canceladas</option>
+          </select>
+          <input type="date" id="histDe" title="De"> <input type="date" id="histAte" title="Até">
+        </div>
+        <div class="bulk-slot" id="bulkHistorico" style="margin-bottom:10px"></div>
+        <div class="table-wrap" id="historicoLista"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="bpmn" style="margin-top:16px">
+    <div class="card-head"><div><h2>BPMN</h2><p>BPMN modela o fluxo; no Fluxo Ágil, conclusões não avançam atividades automaticamente.</p></div></div>
+    <div class="card-body">
+      <div class="toolbar" style="padding:13px 0 12px">
+        <select id="bpmnProcessoSelecionado" aria-label="Processo"></select>
+        <button class="btn small primary" id="btnNovoDiagrama">＋ Novo diagrama</button>
+      </div>
+      <div class="hint" id="bpmnHint" style="margin-bottom:10px">Diagramas BPMN 2.0 vinculados ao processo selecionado.</div>
+      <div class="bulk-slot" id="bulkDiagramas" style="margin-bottom:10px"></div>
+      <div class="activity-list" id="listaDiagramas"></div>
+    </div>
+  </section>
+
+  <section class="grid-main" style="margin-top:16px">
+    <!-- Indicadores -->
+    <div class="card" id="indicadores">
+      <div class="card-head"><div><h2>KPIs do processo</h2><p>Resultados reais apurados, comparados à meta.</p></div><button class="btn small" id="btnNovoIndicador">＋ KPI</button></div>
+      <div class="bulk-slot" id="bulkIndicadores" style="padding:0 18px 12px"></div>
+      <div class="card-body table-wrap" id="tabelaIndicadores">
+        <div class="empty-hint">Nenhum KPI cadastrado para o processo selecionado.</div>
+      </div>
+    </div>
+
+    <!-- Documentos -->
+    <div class="card" id="documentos">
+      <div class="card-head"><div><h2>Checklists / POP</h2><p>Padrões operacionais e verificações vinculadas ao processo.</p></div><button class="btn small" id="btnNovoDocumento">＋ Novo</button></div>
+      <div class="bulk-slot" id="bulkDocumentos" style="padding:0 18px 12px"></div>
+      <div class="card-body activity-list" id="listaDocumentos"></div>
+    </div>
+  </section>
+
+  <!-- Riscos e ocorrências -->
+  <section class="card" id="riscos" style="margin-top:16px">
+    <div class="card-head"><div><h2>⚠ Riscos</h2><p>Riscos, falhas operacionais e não conformidades — com ações corretivas e preventivas.</p></div>
+      <div class="badge-row">
+        <select id="riscoFiltro" style="width:auto">
+          <option value="">Todos</option>
+          <option value="aberta">Abertas</option>
+          <option value="em_tratamento">Em tratamento</option>
+          <option value="resolvida">Resolvidas</option>
+        </select>
+        <button class="btn small primary" id="btnNovaOcorrencia">＋ Registrar ocorrência</button>
+      </div>
+    </div>
+    <div class="bulk-slot" id="bulkRiscos" style="padding:0 18px 12px"></div>
+    <div class="card-body table-wrap" id="tabelaRiscos">
+      <div class="empty-hint">Nenhum risco registrado.</div>
+    </div>
+  </section>
+
+  <div class="footer-note">Fluxo Ágil — Gestão por Processos · todos os números exibidos são calculados a partir dos registros reais do sistema.</div>
+</main>
+</div>
+
+<!-- ============================================================ MODAIS -->
+<div class="modal-backdrop" id="modalProcesso">
+  <div class="modal wide">
+    <div class="modal-head"><div><h2 id="processoModalTitle">Processo</h2><p>Ficha completa do processo</p></div><button class="close" data-close="modalProcesso">×</button></div>
+    <div class="modal-body">
+      <div class="form-tabs" id="processoTabs">
+        <button class="form-tab active" data-ftab="ident">Identificação</button>
+        <button class="form-tab" data-ftab="escopo">Finalidade e escopo</button>
+        <button class="form-tab" data-ftab="ios">Entradas e saídas</button>
+        <button class="form-tab" data-ftab="recursos">Recursos e responsabilidades</button>
+        <button class="form-tab" data-ftab="desempenho">Desempenho</button>
+        <button class="form-tab" data-ftab="rotinas">Rotinas</button>
+      </div>
+      <div class="form-error hidden" id="processoErro"></div>
+      <input type="hidden" id="processoId">
+
+      <div data-ftab-panel="ident">
+        <div class="form-section">
+          <h4>Identificação</h4>
+          <div class="field-grid">
+            <div class="field"><label for="processoNome">Nome do processo <span class="req">*</span></label><input id="processoNome" placeholder="Ex.: Gestão de Tráfego Pago"></div>
+            <div class="field"><label for="processoCodigo">Código identificador</label><input id="processoCodigo" placeholder="Ex.: MKT-01.02"></div>
+          </div>
+          <div class="field"><label for="processoDescricao">Descrição</label><textarea id="processoDescricao" placeholder="Descreva o processo..."></textarea></div>
+        </div>
+        <div class="form-section">
+          <h4>Classificação e hierarquia</h4>
+          <div class="field-grid">
+            <div class="field"><label for="processoNivel">Nível da hierarquia</label>
+              <select id="processoNivel"><option value="categoria">Categoria de processos</option><option value="grupo">Grupo de processos</option><option value="processo" selected>Processo</option><option value="subprocesso">Subprocesso</option></select>
+            </div>
+            <div class="field"><label for="processoTipo">Classificação</label>
+              <select id="processoTipo"><option value="">—</option><option value="gestao">Gestão (estratégico)</option><option value="principal">Principal (finalístico)</option><option value="apoio">Apoio</option></select>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label for="processoPai">Processo superior</label><select id="processoPai"><option value="">— (nível raiz)</option></select></div>
+            <div class="field"><label for="processoStatus">Status</label>
+              <select id="processoStatus"><option value="ativo">Ativo</option><option value="implantacao">Em implantação</option><option value="inativo">Inativo</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="form-section">
+          <h4>Responsáveis</h4>
+          <div class="field-grid">
+            <div class="field"><label for="processoResponsavel">Responsável pelo processo</label><input id="processoResponsavel" placeholder="Ex.: Camilla"></div>
+            <div class="field"><label for="processoParticipantes">Participantes</label><input id="processoParticipantes" placeholder="Nomes separados por vírgula"></div>
+          </div>
+        </div>
+      </div>
+
+      <div data-ftab-panel="escopo" class="hidden">
+        <div class="form-section">
+          <h4>Finalidade</h4>
+          <div class="field"><label for="processoObjetivo">Objetivo do processo</label><textarea id="processoObjetivo" placeholder="Qual resultado este processo deve entregar?"></textarea></div>
+          <div class="field"><label for="processoFinalidade">Finalidade</label><textarea id="processoFinalidade" placeholder="Por que este processo existe?"></textarea></div>
+        </div>
+        <div class="form-section">
+          <h4>Escopo e limites</h4>
+          <div class="field"><label for="processoEscopo">Escopo de atuação</label><textarea id="processoEscopo"></textarea></div>
+          <div class="field"><label for="processoLimites">Limites do processo</label><textarea id="processoLimites" placeholder="O que está fora do escopo"></textarea></div>
+        </div>
+        <div class="form-section">
+          <h4>Clientes atendidos</h4>
+          <div class="field-grid">
+            <div class="field"><label for="processoCliente">Cliente (interno ou externo)</label><input id="processoCliente"></div>
+            <div class="field"><label for="processoNecessidades">Necessidades atendidas</label><input id="processoNecessidades"></div>
+          </div>
+        </div>
+      </div>
+
+      <div data-ftab-panel="ios" class="hidden">
+        <div class="form-section">
+          <h4>Entradas do processo</h4>
+          <div class="field"><div class="hint" style="margin:-4px 0 10px">Informações, solicitações, recursos, materiais e dados que este processo recebe.</div>
+            <div id="processoEntradas"></div>
+            <button class="btn small ghost" data-additem="processoEntradas">＋ Adicionar entrada</button>
+          </div>
+        </div>
+        <div class="form-section">
+          <h4>Saídas do processo</h4>
+          <div class="field"><div class="hint" style="margin:-4px 0 10px">Produtos, serviços, relatórios, entregas e resultados gerados.</div>
+            <div id="processoSaidas"></div>
+            <button class="btn small ghost" data-additem="processoSaidas">＋ Adicionar saída</button>
+          </div>
+        </div>
+        <div class="form-section">
+          <h4>Relacionamentos</h4>
+          <div class="field-grid">
+            <div class="field"><label for="processoFornecedores">Processos fornecedores</label><textarea id="processoFornecedores" placeholder="Processos que fornecem as entradas"></textarea></div>
+            <div class="field"><label for="processoClientesInternos">Processos clientes</label><textarea id="processoClientesInternos" placeholder="Processos que recebem as saídas"></textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <div data-ftab-panel="recursos" class="hidden">
+        <div class="form-section">
+          <h4>Pessoas</h4>
+          <div class="field-grid">
+            <div class="field"><label for="processoResponsavel2">Responsável pelo processo</label><input id="processoResponsavel2"></div>
+            <div class="field"><label for="processoExecutores">Executores / equipe envolvida</label><input id="processoExecutores"></div>
+          </div>
+        </div>
+        <div class="form-section">
+          <h4>Sistemas e ferramentas</h4>
+          <div class="field-grid">
+            <div class="field"><label for="processoSistemas">Sistemas utilizados</label><input id="processoSistemas"></div>
+            <div class="field"><label for="processoFerramentas">Ferramentas</label><input id="processoFerramentas"></div>
+          </div>
+        </div>
+        <div class="form-section">
+          <h4>Recursos necessários</h4>
+          <div class="field"><textarea id="processoRecursos"></textarea></div>
+        </div>
+      </div>
+
+      <div data-ftab-panel="desempenho" class="hidden">
+        <div class="form-section">
+          <h4>Monitoramento</h4>
+          <div class="field-grid">
+            <div class="field"><label for="processoFreqMonitoramento">Frequência de monitoramento</label>
+              <select id="processoFreqMonitoramento">
+                <option value="">—</option><option value="diaria">Diária</option><option value="semanal">Semanal</option><option value="quinzenal">Quinzenal</option><option value="mensal">Mensal</option><option value="bimestral">Bimestral</option><option value="trimestral">Trimestral</option><option value="semestral">Semestral</option><option value="anual">Anual</option>
+              </select>
+            </div>
+            <div class="field"><label>Última revisão</label><input id="processoUltimaRevisao" disabled></div>
+          </div>
+        </div>
+        <div class="section-label">KPIs associados</div>
+        <div class="activity-list" id="processoIndicadores"></div>
+        <div class="section-label">Padrões operacionais (POPs)</div>
+        <div class="activity-list" id="processoPops"></div>
+        <div class="section-label">Riscos e controles</div>
+        <div class="activity-list" id="processoRiscos"></div>
+      </div>
+
+      <div data-ftab-panel="rotinas" class="hidden">
+        <div class="form-section">
+          <div class="card-head" style="padding:0 0 12px">
+            <div><h2>Rotinas vinculadas</h2><p>Atividades recorrentes deste processo; cada execução aparece em Minhas atividades.</p></div>
+            <button class="btn small primary" type="button" id="processoNovaRotina">＋ Nova rotina</button>
+          </div>
+          <div class="activity-list" id="processoRotinas"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-left">
+        <button class="btn danger" id="processoExcluir">Excluir</button>
+        <button class="btn" id="processoArquivar">Arquivar</button>
+      </div>
+      <div class="foot-right">
+        <button class="btn" data-close="modalProcesso">Cancelar</button>
+        <button class="btn primary" id="processoSalvar">Salvar processo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalArquitetura">
+  <div class="modal full">
+    <div class="modal-head"><div><h2>⌘ Arquitetura de Processos</h2><p>Hierarquia completa: categoria → grupo → processo → subprocesso → atividades → tarefas.</p></div><button class="close" data-close="modalArquitetura">×</button></div>
+    <div class="modal-body scroll">
+      <div class="toolbar" style="padding:0 0 12px">
+        <input id="arvoreBusca" placeholder="Pesquisar processos..." style="max-width:280px">
+        <div class="badge-row">
+          <button class="btn small ghost" id="arvoreExpandir">Expandir tudo</button>
+          <button class="btn small ghost" id="arvoreRecolher">Recolher tudo</button>
+          <button class="btn small primary" id="arvoreNovo">＋ Novo nó</button>
+        </div>
+      </div>
+      <div class="bulk-slot" id="bulkArvore" style="margin-bottom:12px"></div>
+      <div class="tree-nav" id="arvoreCompleta"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalAtividade">
+  <div class="modal wide">
+    <div class="modal-head"><div><h2 id="atividadeModalTitle">Rotina recorrente</h2><p>Rotina recorrente de um processo — gera ocorrências independentes.</p></div><button class="close" data-close="modalAtividade">×</button></div>
+    <div class="modal-body">
+      <div class="form-error hidden" id="atividadeErro"></div>
+      <input type="hidden" id="atividadeId">
+      <div class="form-tabs">
+        <button class="form-tab active" data-ftab="ident">Identificação</button>
+        <button class="form-tab" data-ftab="rec">Recorrência e prazos</button>
+        <button class="form-tab" data-ftab="exec">Execução</button>
+        <button class="form-tab" data-ftab="itens">Checklist e tarefas</button>
+      </div>
+      <div data-ftab-panel="ident">
+      <div class="form-section">
+        <h4>Identificação</h4>
+        <div class="field-grid">
+          <div class="field"><label for="atividadeNome">Nome da rotina <span class="req">*</span></label><input id="atividadeNome" placeholder="Ex.: Monitorar campanhas"></div>
+          <div class="field"><label for="atividadeProcesso">Processo relacionado <span class="req">*</span></label><select id="atividadeProcesso"></select></div>
+        </div>
+        <div class="field"><label for="atividadeDescricao">Descrição</label><textarea id="atividadeDescricao" placeholder="O que esta rotina faz?"></textarea></div>
+      </div>
+      <div class="form-section">
+        <h4>Responsáveis</h4>
+        <div class="field-grid-3">
+          <div class="field"><label for="atividadeCodigo">Código</label><input id="atividadeCodigo"></div>
+          <div class="field"><label for="atividadeResponsavel">Responsável</label><input id="atividadeResponsavel" placeholder="Ex.: Camilla"></div>
+          <div class="field"><label for="atividadeExecutores">Executores</label><input id="atividadeExecutores"></div>
+        </div>
+        <div class="field-grid">
+          <div class="field"><label for="atividadeStatus">Status</label>
+            <select id="atividadeStatus"><option value="ativa">Ativa</option><option value="inativa">Inativa</option></select>
+          </div>
+          <div class="field"><label for="atividadeOrdem">Ordem de execução</label><input id="atividadeOrdem" type="number" min="0" value="0"></div>
+        </div>
+      </div>
+      </div>
+      <div data-ftab-panel="rec" class="hidden">
+      <div class="form-section">
+        <h4>Recorrência e prazos</h4>
+        <div class="field-grid-3">
+          <div class="field"><label for="atividadeFrequencia">Frequência</label>
+            <select id="atividadeFrequencia">
+              <option value="diaria">Diária</option><option value="semanal" selected>Semanal</option><option value="quinzenal">Quinzenal</option><option value="mensal">Mensal</option><option value="bimestral">Bimestral</option><option value="trimestral">Trimestral</option><option value="semestral">Semestral</option><option value="anual">Anual</option><option value="custom">Personalizada</option>
+            </select>
+          </div>
+          <div class="field hidden" id="campoIntervaloCustom"><label for="atividadeIntervalo">Intervalo (dias)</label><input id="atividadeIntervalo" type="number" min="1" max="365"></div>
+          <div class="field"><label for="atividadePrazo">Prazo após a referência (dias)</label><input id="atividadePrazo" type="number" min="0" max="365" value="0"></div>
+          <div class="field"><label for="atividadeDuracao">Duração estimada</label><input id="atividadeDuracao" placeholder="Ex.: 30 min"></div>
+        </div>
+        <div class="field-grid-3">
+          <div class="field"><label for="atividadeInicio">Data inicial <span class="req">*</span></label><input id="atividadeInicio" type="date"></div>
+          <div class="field"><label for="atividadeFim">Data final (opcional)</label><input id="atividadeFim" type="date"></div>
+          <div class="field"><div class="hint" style="margin-top:26px">Cada execução gera uma ocorrência própria, com histórico preservado.</div></div>
+        </div>
+      </div>
+      </div>
+      <div data-ftab-panel="exec" class="hidden">
+      <div class="form-section">
+        <h4>Execução</h4>
+        <div class="field"><label for="atividadeInstrucoes">Instruções de trabalho</label><textarea id="atividadeInstrucoes" placeholder="Passo a passo de como executar"></textarea></div>
+        <div class="field-grid">
+          <div class="field"><label for="atividadeRecursos">Recursos necessários</label><textarea id="atividadeRecursos"></textarea></div>
+          <div class="field"><label for="atividadeCriterio">Critério de conclusão</label><textarea id="atividadeCriterio"></textarea></div>
+        </div>
+        <div class="field"><label for="atividadeEvidencias">Evidências necessárias</label><textarea id="atividadeEvidencias"></textarea></div>
+      </div>
+      </div>
+      <div data-ftab-panel="itens" class="hidden">
+      <div class="form-section">
+        <h4>Checklist da rotina</h4>
+        <div class="field"><div id="atividadeChecklist"></div>
+          <button class="btn small ghost" data-additem="atividadeChecklist">＋ Adicionar item</button>
+        </div>
+      </div>
+      <div class="form-section">
+        <h4>Tarefas operacionais (etapas)</h4>
+        <div class="field"><div id="atividadeTarefas"></div>
+          <button class="btn small ghost" data-additem="atividadeTarefas">＋ Adicionar tarefa</button>
+        </div>
+      </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-left">
+        <button class="btn danger" id="atividadeExcluir">Excluir</button>
+      </div>
+      <div class="foot-right">
+        <button class="btn" data-close="modalAtividade">Cancelar</button>
+        <button class="btn primary" id="atividadeSalvar">Salvar rotina</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalOcorrencia">
+  <div class="modal">
+    <div class="modal-head"><div><h2 id="ocorrTitulo">Ocorrência</h2><p id="ocorrSub">Execução individual da rotina — registro histórico permanente.</p></div><button class="close" data-close="modalOcorrencia">×</button></div>
+    <div class="modal-body">
+      <div class="form-error hidden" id="ocorrErro"></div>
+      <dl class="kv" id="ocorrDados"></dl>
+      <div class="form-tabs">
+        <button class="form-tab active" data-ftab="exec">Execução</button>
+        <button class="form-tab" data-ftab="ck">Checklist de verificação</button>
+      </div>
+      <div data-ftab-panel="exec">
+      <div class="field-grid">
+        <div class="field"><label for="ocorrResponsavel">Responsável</label><input id="ocorrResponsavel"></div>
+        <div class="field"><label for="ocorrPrazo">Prazo</label><input id="ocorrPrazo" type="date"></div>
+      </div>
+      <div class="field"><label for="ocorrResultado">Resultado</label><textarea id="ocorrResultado"></textarea></div>
+      <div class="field"><label for="ocorrEvidencia">Evidências</label><textarea id="ocorrEvidencia" placeholder="Links, registros, anotações que comprovam a execução"></textarea></div>
+      <div class="field"><label for="ocorrNotas">Observações</label><textarea id="ocorrNotas"></textarea></div>
+      </div>
+      <div data-ftab-panel="ck" class="hidden">
+      <div id="ocorrChecklist"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-left">
+        <button class="btn danger" id="ocorrCancelar">Cancelar ocorrência</button>
+      </div>
+      <div class="foot-right">
+        <button class="btn" data-close="modalOcorrencia">Fechar</button>
+        <button class="btn" id="ocorrIniciar">Marcar em execução</button>
+        <button class="btn" id="ocorrSalvar">Salvar</button>
+        <button class="btn primary" id="ocorrConcluir">Concluir</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalCiclo">
+  <div class="modal wide">
+    <div class="modal-head"><div><h2 id="cicloModalTitle">Ciclo PDCA / SDCA</h2><p id="cicloModalSub">Planejamento, execução, verificação e ação.</p></div><button class="close" data-close="modalCiclo">×</button></div>
+    <div class="modal-body">
+      <div class="form-error hidden" id="cicloErro"></div>
+      <input type="hidden" id="cicloId">
+      <div class="form-tabs">
+        <button class="form-tab active" data-ftab="geral">Geral</button>
+        <button class="form-tab" data-ftab="fases">Fases do ciclo</button>
+        <button class="form-tab" data-ftab="acoes">Ações</button>
+        <button class="form-tab" data-ftab="hist">Histórico</button>
+      </div>
+      <div data-ftab-panel="geral">
+      <div class="field-grid-3">
+        <div class="field"><label for="cicloTipo">Tipo de ciclo</label>
+          <select id="cicloTipo"><option value="pdca">PDCA — Melhoria contínua</option><option value="sdca">SDCA — Manutenção do padrão</option></select>
+        </div>
+        <div class="field"><label for="cicloProcesso">Processo *</label><select id="cicloProcesso"></select></div>
+        <div class="field"><label for="cicloStatus">Fase atual</label>
+          <select id="cicloStatus"><option value="planejamento">Plan / Standard</option><option value="execucao">Do</option><option value="verificacao">Check</option><option value="agir">Act</option><option value="encerrado">Encerrado</option></select>
+        </div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label for="cicloTitulo">Título *</label><input id="cicloTitulo"></div>
+        <div class="field"><label for="cicloResponsavel">Responsável</label><input id="cicloResponsavel"></div>
+      </div>
+      <div class="field"><label for="cicloProblema">Problema identificado / Oportunidade</label><textarea id="cicloProblema"></textarea></div>
+      <div class="field-grid">
+        <div class="field"><label for="cicloSituacao">Situação atual</label><textarea id="cicloSituacao"></textarea></div>
+        <div class="field"><label for="cicloCausas">Causas identificadas</label><textarea id="cicloCausas"></textarea></div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label for="cicloMeta">Meta pretendida</label><textarea id="cicloMeta"></textarea></div>
+        <div class="field"><label for="cicloPrazo">Prazo</label><input id="cicloPrazo" type="date"></div>
+      </div>
+      <div class="field"><label>KPIs relacionados</label><div id="cicloIndicadores" class="badge-row"></div></div>
+      </div>
+      <div data-ftab-panel="fases" class="hidden">
+      <div class="section-label">Fases do ciclo</div>
+      <div class="phase-grid">
+        <div class="phase-card phase-plan"><h4 id="fasePlanTitulo">PLAN · Planejar</h4>
+          <div class="field"><textarea id="cicloPlan" placeholder="Plano de ação, hipóteses..."></textarea></div>
+        </div>
+        <div class="phase-card phase-do"><h4>DO · Executar</h4>
+          <div class="field"><textarea id="cicloDo" placeholder="Ações realizadas, dificuldades..."></textarea></div>
+        </div>
+        <div class="phase-card phase-check"><h4>CHECK · Verificar</h4>
+          <div class="field"><textarea id="cicloCheck" placeholder="Comparação com situação inicial e metas, desvios..."></textarea></div>
+          <div class="field"><input id="cicloCheckConclusao" placeholder="Conclusão da verificação"></div>
+        </div>
+        <div class="phase-card phase-act"><h4>ACT · Agir</h4>
+          <div class="field"><textarea id="cicloAct" placeholder="Padronizar, corrigir, iniciar novo ciclo..."></textarea></div>
+        </div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label for="cicloPadrao">Padrão operacional definido (Standard)</label><textarea id="cicloPadrao" placeholder="SDCA: padrão a ser mantido"></textarea></div>
+        <div class="field"><label for="cicloCriterios">Critérios de qualidade</label><textarea id="cicloCriterios"></textarea></div>
+      </div>
+      <div class="field"><label for="cicloResultado">Resultado final</label><textarea id="cicloResultado"></textarea></div>
+      </div>
+      <div data-ftab-panel="acoes" class="hidden">
+      <div class="section-label">Ações do ciclo</div>
+      <div class="table-wrap"><table class="compact"><thead><tr><th>Fase</th><th>Ação</th><th>Responsável</th><th>Prazo</th><th>Status</th><th></th></tr></thead><tbody id="cicloAcoesTabela"></tbody></table></div>
+      <div class="badge-row" style="margin-top:10px">
+        <input id="acaoDescricao" placeholder="Nova ação" style="flex:2;min-width:180px">
+        <select id="acaoFase" style="width:auto"><option value="plan">Plan</option><option value="do">Do</option><option value="check">Check</option><option value="act">Act</option></select>
+        <input id="acaoResponsavel" placeholder="Responsável" style="width:130px">
+        <input id="acaoPrazo" type="date" style="width:150px">
+        <button class="btn small primary" id="acaoAdicionar">＋ Adicionar</button>
+      </div>
+      </div>
+      <div data-ftab-panel="hist" class="hidden">
+      <div class="section-label">Histórico de alterações</div>
+      <div class="table-wrap"><table class="compact"><thead><tr><th>Quando</th><th>O que mudou</th></tr></thead><tbody id="cicloLogs"></tbody></table></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-left">
+        <button class="btn danger" id="cicloExcluir">Excluir</button>
+      </div>
+      <div class="foot-right">
+        <button class="btn" data-close="modalCiclo">Fechar</button>
+        <button class="btn primary" id="cicloSalvar">Salvar ciclo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalIndicador">
+  <div class="modal wide">
+    <div class="modal-head"><div><h2 id="indicadorModalTitle">KPI</h2><p>KPI vinculado ao processo — resultados históricos reais.</p></div><button class="close" data-close="modalIndicador">×</button></div>
+    <div class="modal-body">
+      <div class="form-error hidden" id="indicadorErro"></div>
+      <input type="hidden" id="indicadorId">
+      <div class="form-tabs">
+        <button class="form-tab active" data-ftab="def">Definição</button>
+        <button class="form-tab" data-ftab="meta">Meta e apuração</button>
+        <button class="form-tab" data-ftab="res">Resultados</button>
+      </div>
+      <div data-ftab-panel="def">
+      <div class="field-grid">
+        <div class="field"><label for="indicadorNome">Nome <span class="req">*</span></label><input id="indicadorNome" placeholder="Ex.: Custo por Lead (CPL)"></div>
+        <div class="field"><label for="indicadorProcesso">Processo relacionado</label><select id="indicadorProcesso"></select></div>
+      </div>
+      <div class="field"><label for="indicadorDescricao">Descrição</label><textarea id="indicadorDescricao"></textarea></div>
+      <div class="field-grid">
+        <div class="field"><label for="indicadorObjetivo">Objetivo</label><textarea id="indicadorObjetivo"></textarea></div>
+        <div class="field"><label for="indicadorFormula">Fórmula de cálculo</label><textarea id="indicadorFormula" placeholder="Ex.: investimento / leads gerados"></textarea></div>
+      </div>
+      </div>
+      <div data-ftab-panel="meta" class="hidden">
+      <div class="field-grid-3">
+        <div class="field"><label for="indicadorUnidade">Unidade de medida</label><input id="indicadorUnidade" placeholder="Ex.: R$, %, un."></div>
+        <div class="field"><label for="indicadorPolaridade">Polaridade</label>
+          <select id="indicadorPolaridade"><option value="maior_melhor">Quanto maior, melhor</option><option value="menor_melhor">Quanto menor, melhor</option></select>
+        </div>
+        <div class="field"><label for="indicadorMeta">Meta</label><input id="indicadorMeta" placeholder="Ex.: 20,00 ou ≤ 20"></div>
+      </div>
+      <div class="field-grid-3">
+        <div class="field"><label for="indicadorFrequencia">Frequência de apuração</label>
+          <select id="indicadorFrequencia">
+            <option value="diaria">Diária</option><option value="semanal">Semanal</option><option value="quinzenal">Quinzenal</option><option value="mensal" selected>Mensal</option><option value="bimestral">Bimestral</option><option value="trimestral">Trimestral</option><option value="semestral">Semestral</option><option value="anual">Anual</option>
+          </select>
+        </div>
+        <div class="field"><label for="indicadorResponsavel">Responsável</label><input id="indicadorResponsavel"></div>
+        <div class="field"><label for="indicadorStatus">Status</label><select id="indicadorStatus"><option value="ativo">Ativo</option><option value="inativo">Inativo</option></select></div>
+      </div>
+      <div class="field"><label for="indicadorFonte">Fonte de dados</label><textarea id="indicadorFonte" placeholder="De onde o resultado é extraído"></textarea></div>
+      </div>
+      <div data-ftab-panel="res" class="hidden">
+      <div class="section-label">Histórico de resultados</div>
+      <svg class="chart" id="indicadorChart"></svg>
+      <div class="table-wrap"><table class="compact"><thead><tr><th>Referência</th><th>Resultado</th><th>Observações</th><th>Registrado em</th><th></th></tr></thead><tbody id="indicadorResultados"></tbody></table></div>
+      <div class="badge-row" style="margin-top:10px">
+        <input id="resultadoData" type="date" style="width:150px">
+        <input id="resultadoPeriodo" placeholder="Período (ex.: 2026-12)" style="width:130px">
+        <input id="resultadoValor" placeholder="Resultado" style="width:120px">
+        <input id="resultadoNotas" placeholder="Observações" style="flex:1;min-width:140px">
+        <button class="btn small primary" id="resultadoAdicionar">＋ Registrar resultado</button>
+      </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-left">
+        <button class="btn danger" id="indicadorExcluir">Excluir</button>
+      </div>
+      <div class="foot-right">
+        <button class="btn" data-close="modalIndicador">Fechar</button>
+        <button class="btn primary" id="indicadorSalvar">Salvar indicador</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalPop">
+  <div class="modal wide">
+    <div class="modal-head"><div><h2 id="popModalTitle">POP — Procedimento Operacional Padrão</h2><p>Documentação e padronização operacional.</p></div><button class="close" data-close="modalPop">×</button></div>
+    <div class="modal-body">
+      <div class="form-error hidden" id="popErro"></div>
+      <input type="hidden" id="popId">
+      <div class="form-tabs">
+        <button class="form-tab active" data-ftab="conteudo">Conteúdo</button>
+        <button class="form-tab" data-ftab="criterios">Critérios e registros</button>
+        <button class="form-tab" data-ftab="versao">Versionamento</button>
+      </div>
+      <div data-ftab-panel="conteudo">
+      <div class="field-grid">
+        <div class="field"><label for="popTitulo">Título <span class="req">*</span></label><input id="popTitulo"></div>
+        <div class="field"><label for="popCodigo">Código</label><input id="popCodigo" placeholder="Ex.: POP-MKT-01"></div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label for="popProcesso">Processo relacionado</label><select id="popProcesso"></select></div>
+        <div class="field"><label for="popResponsavel">Responsável</label><input id="popResponsavel"></div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label for="popObjetivo">Objetivo</label><textarea id="popObjetivo"></textarea></div>
+        <div class="field"><label for="popAbrangencia">Abrangência</label><textarea id="popAbrangencia"></textarea></div>
+      </div>
+      <div class="field"><label for="popMateriais">Materiais e ferramentas</label><textarea id="popMateriais"></textarea></div>
+      <div class="field"><label>Descrição das etapas</label>
+        <div id="popEtapas"></div>
+        <button class="btn small ghost" data-additem="popEtapas">＋ Adicionar etapa</button>
+      </div>
+      </div>
+      <div data-ftab-panel="criterios" class="hidden">
+      <div class="field-grid">
+        <div class="field"><label for="popCriterioExec">Critérios de execução</label><textarea id="popCriterioExec"></textarea></div>
+        <div class="field"><label for="popCriterioQual">Critérios de qualidade</label><textarea id="popCriterioQual"></textarea></div>
+      </div>
+      <div class="field"><label for="popRegistros">Registros necessários</label><textarea id="popRegistros"></textarea></div>
+      </div>
+      <div data-ftab-panel="versao" class="hidden">
+      <div class="field-grid-3">
+        <div class="field"><label for="popElaboracao">Data de elaboração</label><input id="popElaboracao" type="date"></div>
+        <div class="field"><label for="popRevisao">Data de revisão</label><input id="popRevisao" type="date"></div>
+        <div class="field"><label for="popVersao">Versão</label><input id="popVersao" value="1.0"></div>
+      </div>
+      <div class="field"><label for="popAprovacao">Status de aprovação</label>
+        <select id="popAprovacao"><option value="rascunho">Rascunho</option><option value="em_revisao">Em revisão</option><option value="aprovado">Aprovado</option><option value="obsoleto">Obsoleto</option></select>
+      </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-left">
+        <button class="btn danger" id="popExcluir">Excluir</button>
+      </div>
+      <div class="foot-right">
+        <button class="btn" data-close="modalPop">Fechar</button>
+        <button class="btn primary" id="popSalvar">Salvar POP</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalChecklist">
+  <div class="modal">
+    <div class="modal-head"><div><h2 id="checklistModalTitle">Checklist</h2><p>Verificação do cumprimento do padrão.</p></div><button class="close" data-close="modalChecklist">×</button></div>
+    <div class="modal-body">
+      <div class="form-error hidden" id="checklistErro"></div>
+      <input type="hidden" id="checklistId">
+      <div class="field"><label for="checklistNome">Nome *</label><input id="checklistNome"></div>
+      <div class="field-grid">
+        <div class="field"><label for="checklistProcesso">Processo</label><select id="checklistProcesso"></select></div>
+        <div class="field"><label for="checklistAtividade">Atividade</label><select id="checklistAtividade"><option value="">—</option></select></div>
+      </div>
+      <div class="field"><label for="checklistResponsavel">Responsável pela verificação</label><input id="checklistResponsavel"></div>
+      <div class="field"><label>Itens do checklist</label>
+        <div id="checklistItens"></div>
+        <button class="btn small ghost" data-additem="checklistItens">＋ Adicionar item</button>
+      </div>
+      <div class="section-label">Histórico de execuções</div>
+      <div class="table-wrap"><table class="compact"><thead><tr><th>Quando</th><th>Verificado por</th><th>Itens</th><th>Observações</th></tr></thead><tbody id="checklistHistorico"></tbody></table></div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-left">
+        <button class="btn danger" id="checklistExcluir">Excluir</button>
+      </div>
+      <div class="foot-right">
+        <button class="btn" data-close="modalChecklist">Fechar</button>
+        <button class="btn primary" id="checklistSalvar">Salvar checklist</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalRisco">
+  <div class="modal wide">
+    <div class="modal-head"><div><h2 id="riscoModalTitle">Risco / Não conformidade</h2><p>Registro de ocorrências, causas, impactos e ações.</p></div><button class="close" data-close="modalRisco">×</button></div>
+    <div class="modal-body">
+      <div class="form-error hidden" id="riscoErro"></div>
+      <input type="hidden" id="riscoId">
+      <div class="form-tabs">
+        <button class="form-tab active" data-ftab="ident">Identificação</button>
+        <button class="form-tab" data-ftab="acoes">Causas e ações</button>
+        <button class="form-tab" data-ftab="resolucao">Resolução</button>
+      </div>
+      <div data-ftab-panel="ident">
+      <div class="field-grid">
+        <div class="field"><label for="riscoTitulo">Título <span class="req">*</span></label><input id="riscoTitulo"></div>
+        <div class="field"><label for="riscoProcesso">Processo <span class="req">*</span></label><select id="riscoProcesso"></select></div>
+      </div>
+      <div class="field-grid-3">
+        <div class="field"><label for="riscoTipo">Tipo</label>
+          <select id="riscoTipo"><option value="nao_conformidade">Não conformidade</option><option value="risco">Risco</option><option value="falha_operacional">Falha operacional</option><option value="ocorrencia">Ocorrência</option></select>
+        </div>
+        <div class="field"><label for="riscoProbabilidade">Probabilidade</label>
+          <select id="riscoProbabilidade"><option value="">—</option><option value="baixa">Baixa</option><option value="media">Média</option><option value="alta">Alta</option><option value="critica">Crítica</option></select>
+        </div>
+        <div class="field"><label for="riscoSeveridade">Severidade</label>
+          <select id="riscoSeveridade"><option value="">—</option><option value="baixa">Baixa</option><option value="media">Média</option><option value="alta">Alta</option><option value="critica">Crítica</option></select>
+        </div>
+      </div>
+      <div class="field"><label for="riscoDescricao">Descrição</label><textarea id="riscoDescricao"></textarea></div>
+      </div>
+      <div data-ftab-panel="acoes" class="hidden">
+      <div class="field-grid">
+        <div class="field"><label for="riscoCausa">Causa</label><textarea id="riscoCausa"></textarea></div>
+        <div class="field"><label for="riscoImpacto">Impacto</label><textarea id="riscoImpacto"></textarea></div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label for="riscoCorretiva">Ação corretiva</label><textarea id="riscoCorretiva"></textarea></div>
+        <div class="field"><label for="riscoPreventiva">Ação preventiva</label><textarea id="riscoPreventiva"></textarea></div>
+      </div>
+      <div class="field-grid-3">
+        <div class="field"><label for="riscoResponsavel">Responsável</label><input id="riscoResponsavel"></div>
+        <div class="field"><label for="riscoPrazo">Prazo</label><input id="riscoPrazo" type="date"></div>
+        <div class="field"><label for="riscoStatus">Status</label>
+          <select id="riscoStatus"><option value="aberta">Aberta</option><option value="em_tratamento">Em tratamento</option><option value="resolvida">Resolvida</option><option value="cancelada">Cancelada</option></select>
+        </div>
+      </div>
+      </div>
+      <div data-ftab-panel="resolucao" class="hidden">
+      <div class="field-grid">
+        <div class="field"><label for="riscoResolucao">Notas de resolução</label><textarea id="riscoResolucao"></textarea></div>
+        <div class="field"><label for="riscoEvidencia">Evidências</label><textarea id="riscoEvidencia"></textarea></div>
+      </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-left">
+        <button class="btn danger" id="riscoExcluir">Excluir</button>
+      </div>
+      <div class="foot-right">
+        <button class="btn" data-close="modalRisco">Fechar</button>
+        <button class="btn" id="riscoGerarPdca">Abrir PDCA a partir desta</button>
+        <button class="btn primary" id="riscoSalvar">Salvar ocorrência</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalBpmn">
+  <div class="modal full bpmn-fullscreen" id="bpmnEditor">
+    <div class="modal-head"><div><h2 id="bpmnModalTitle">BPMN</h2><p>Editor de mapeamento do processo (bpmn-js).</p></div><button class="close" data-close="modalBpmn">×</button></div>
+    <div class="modal-body bpmn-editor-body">
+      <input type="hidden" id="bpmnDiagramId">
+      <div class="field-grid bpmn-meta">
+        <div class="field"><label for="bpmnNome">Nome do diagrama *</label><input id="bpmnNome"></div>
+        <div class="field"><label for="bpmnProcesso">Processo vinculado *</label><select id="bpmnProcesso"></select></div>
+      </div>
+      <div class="bpmn-toolbar">
+        <button class="btn small primary" id="bpmnSalvar">Salvar diagrama</button>
+        <button class="btn small" id="bpmnExportarXml">⇩ BPMN XML</button>
+        <button class="btn small" id="bpmnExportarSvg">⇩ Imagem SVG</button>
+        <button class="btn small" id="bpmnExportarPng">⇩ Imagem PNG</button>
+        <button class="btn small ghost" id="bpmnNovo">Novo em branco</button>
+        <span class="bpmn-zoom-controls" role="group" aria-label="Zoom do diagrama">
+          <button class="btn small" id="bpmnZoomOut" title="Diminuir zoom" aria-label="Diminuir zoom">−</button>
+          <button class="btn small" id="bpmnZoomIn" title="Aumentar zoom" aria-label="Aumentar zoom">＋</button>
+          <button class="btn small" id="bpmnFit" title="Mostrar o fluxo inteiro">Ajustar fluxo</button>
+        </span>
+        <span class="bpmn-toolbar-spacer"></span>
+        <button class="btn small" id="bpmnToggleProperties" aria-expanded="false" aria-controls="bpmnProperties">Propriedades</button>
+        <button class="btn small" id="bpmnToggleFullscreen" aria-pressed="false">⛶ Tela inteira</button>
+      </div>
+      <div class="bpmn-workspace">
+        <div class="bpmn-holder tall" id="bpmnCanvas"></div>
+        <aside class="bpmn-properties" id="bpmnProperties" aria-label="Propriedades do elemento" hidden>
+          <div class="section-label">Propriedades do elemento</div>
+          <div class="field"><label for="bpmnElName">Nome</label><input id="bpmnElName" placeholder="Selecione um elemento"></div>
+          <div class="field"><label for="bpmnElDocs">Documentação</label><textarea id="bpmnElDocs" placeholder="Descrição do elemento"></textarea></div>
+          <div class="field"><label for="bpmnElAssignee">Responsável pela atividade</label><input id="bpmnElAssignee" placeholder="Ex.: Camilla"></div>
+          <div class="hint" id="bpmnElInfo">Nenhum elemento selecionado. Eventos, atividades, subprocessos, gateways, pools, lanes, fluxos de sequência e de mensagem são suportados nativamente pelo BPMN 2.0.</div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="notice-area" id="noticeArea"></div>
+
+<script src="/static/vendor/bpmn-js/bpmn-modeler.production.min.js"></script>
+<script src="/static/js/fa-workspace.js"></script>
+<script src="/static/js/fa-core.js"></script>
+<script src="/static/js/fa-processos.js?v=edit-activity"></script>
+<script src="/static/js/fa-qualidade.js"></script>
+<script src="/static/js/fa-bpmn.js"></script>
+</body>
+</html>

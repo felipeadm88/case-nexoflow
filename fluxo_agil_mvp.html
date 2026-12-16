@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fluxo Ágil | PsiqueFlow</title>
+  <style>
+    :root {
+      --bg: #f5f6fa; --surface: #fff; --surface-2: #f8f9fc;
+      --text: #202438; --muted: #737991; --line: #e7e9f0;
+      --primary: #6256c8; --primary-soft: #efedff;
+      --green: #21865b; --green-soft: #e9f7ef;
+      --orange: #b66b19; --orange-soft: #fff4e5;
+      --red: #bd4545; --red-soft: #fff0f0;
+      --shadow: 0 8px 24px rgba(27, 31, 54, .06);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { max-width: 1440px; margin: auto; padding: 26px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:24px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo { width:42px; height:42px; display:grid; place-items:center; border-radius:13px; color:white; background:linear-gradient(135deg,#786de0,#5144b4); font-weight:800; font-size:17px; }
+    h1 { font-size:21px; margin:0; letter-spacing:-.5px; }
+    .subtitle { color:var(--muted); margin-top:3px; font-size:12px; }
+    .header-actions { display:flex; gap:9px; flex-wrap:wrap; }
+    .btn { border:1px solid var(--line); background:var(--surface); color:var(--text); padding:9px 13px; border-radius:10px; font-weight:650; }
+    .btn.primary { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .btn:hover { filter:brightness(.98); transform:translateY(-1px); }
+    .tabs { display:flex; gap:6px; border-bottom:1px solid var(--line); margin-bottom:22px; }
+    .tab { border:0; background:transparent; color:var(--muted); padding:11px 14px; border-bottom:2px solid transparent; font-weight:650; }
+    .tab.active { color:var(--primary); border-color:var(--primary); }
+    .summary { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+    .stat { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:15px 17px; box-shadow:var(--shadow); }
+    .stat-label { color:var(--muted); font-size:12px; }
+    .stat-value { font-size:25px; font-weight:750; margin-top:5px; letter-spacing:-.7px; }
+    .stat-note { color:var(--muted); font-size:11px; margin-top:2px; }
+    .panel { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+    .panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px 18px; border-bottom:1px solid var(--line); }
+    .panel-head h2 { font-size:15px; margin:0; }
+    .panel-head p { margin:3px 0 0; color:var(--muted); font-size:12px; }
+    .board { display:grid; grid-template-columns:repeat(4,minmax(220px,1fr)); gap:13px; align-items:start; }
+    .column { background:#eef0f6; border-radius:13px; padding:11px; min-height:330px; }
+    .column-head { display:flex; justify-content:space-between; align-items:center; padding:4px 3px 11px; font-weight:700; }
+    .count { color:var(--muted); background:#fff; border-radius:20px; padding:2px 8px; font-size:11px; }
+    .task-list { display:grid; gap:9px; min-height:260px; }
+    .task { background:white; border:1px solid #e6e8ef; border-radius:11px; padding:12px; box-shadow:0 2px 6px rgba(20,25,45,.035); }
+    .task-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+    .tag { font-size:10px; font-weight:750; padding:3px 7px; border-radius:20px; background:#f0efff; color:#5d52bd; }
+    .priority { font-size:10px; font-weight:700; }
+    .priority.Alta { color:var(--red); } .priority.Média { color:var(--orange); } .priority.Baixa { color:var(--muted); }
+    .task h3 { font-size:13px; margin:0 0 5px; }
+    .task p { color:var(--muted); font-size:11px; margin:0 0 10px; }
+    .task-meta { display:flex; flex-wrap:wrap; gap:5px; color:var(--muted); font-size:10px; }
+    .module { background:#f3f4f8; padding:3px 6px; border-radius:5px; }
+    .task-actions { display:flex; gap:5px; margin-top:11px; padding-top:9px; border-top:1px solid #f0f1f5; }
+    .mini { border:1px solid var(--line); background:#fff; border-radius:7px; padding:5px 7px; color:#555b70; font-size:10px; }
+    .mini:hover { border-color:var(--primary); color:var(--primary); }
+    .conflict { display:flex; gap:9px; align-items:flex-start; padding:12px 14px; background:var(--orange-soft); border:1px solid #f2dfc3; border-radius:11px; margin:0 18px 15px; color:#704a1d; }
+    .conflict strong { display:block; font-size:12px; margin-bottom:2px; }
+    .conflict span { font-size:11px; }
+    .view { display:none; } .view.active { display:block; }
+    .sprint-grid { display:grid; grid-template-columns:1.2fr .8fr; gap:16px; }
+    .content-pad { padding:18px; }
+    .field-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    label { display:block; color:#5f6579; font-size:11px; font-weight:700; margin-bottom:5px; }
+    input, select, textarea { width:100%; border:1px solid var(--line); border-radius:9px; background:#fff; padding:9px 10px; color:var(--text); outline:none; }
+    input:focus, select:focus, textarea:focus { border-color:#9b93ed; box-shadow:0 0 0 3px #efedff; }
+    textarea { min-height:82px; resize:vertical; }
+    .field { margin-bottom:12px; }
+    .muted { color:var(--muted); }
+    .progress { height:8px; border-radius:20px; background:#eceef4; overflow:hidden; margin:12px 0 7px; }
+    .progress > div { height:100%; background:var(--primary); border-radius:20px; }
+    .sprint-task { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+    .sprint-task:last-child { border-bottom:0; }
+    .sprint-task strong { font-size:12px; }
+    .sprint-task small { display:block; color:var(--muted); margin-top:3px; }
+    .decision-list { display:grid; gap:10px; }
+    .decision { padding:13px; border:1px solid var(--line); border-radius:11px; }
+    .decision strong { font-size:12px; }
+    .decision p { color:var(--muted); font-size:11px; margin:5px 0 7px; }
+    .decision small { color:var(--muted); }
+    .empty { color:var(--muted); text-align:center; padding:35px 10px; font-size:12px; }
+    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(19,22,39,.45); z-index:5; padding:20px; align-items:center; justify-content:center; }
+    .modal-backdrop.open { display:flex; }
+    .modal { width:min(560px,100%); max-height:90vh; overflow:auto; background:#fff; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,.2); }
+    .modal-head { padding:17px 20px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; }
+    .modal-head h2 { margin:0; font-size:16px; }
+    .modal-body { padding:18px 20px; }
+    .modal-foot { display:flex; justify-content:flex-end; gap:8px; padding:14px 20px; border-top:1px solid var(--line); }
+    .close { border:0; background:transparent; color:var(--muted); font-size:22px; }
+    .notice { font-size:11px; color:var(--muted); margin-top:12px; }
+    .hidden { display:none !important; }
+    @media(max-width:900px) { .board { grid-template-columns:repeat(2,minmax(220px,1fr)); } .summary { grid-template-columns:repeat(2,1fr); } }
+    @media(max-width:600px) { .app { padding:16px 12px; } header { align-items:flex-start; flex-direction:column; } .board,.sprint-grid { grid-template-columns:1fr; } .field-grid { grid-template-columns:1fr; } .tabs { overflow:auto; } .tab { white-space:nowrap; } }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">FA</div>
+      <div><h1>Fluxo Ágil</h1><div class="subtitle">Gestão enxuta de desenvolvimento · Projeto PsiqueFlow</div></div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="exportBtn">Exportar JSON</button>
+      <button class="btn primary" id="newTaskBtn">＋ Nova tarefa</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="boardView">Quadro Kanban</button>
+    <button class="tab" data-view="sprintView">Sprint</button>
+    <button class="tab" data-view="decisionsView">Conflitos e decisões</button>
+  </nav>
+
+  <section class="summary">
+    <div class="stat"><div class="stat-label">Tarefas no backlog</div><div class="stat-value" id="backlogCount">0</div><div class="stat-note">Aguardando priorização</div></div>
+    <div class="stat"><div class="stat-label">Em andamento</div><div class="stat-value" id="doingCount">0</div><div class="stat-note">Trabalho ativo</div></div>
+    <div class="stat"><div class="stat-label">Em revisão</div><div class="stat-value" id="reviewCount">0</div><div class="stat-note">Aguardando validação</div></div>
+    <div class="stat"><div class="stat-label">Conflitos potenciais</div><div class="stat-value" id="conflictCount">0</div><div class="stat-note">Módulos compartilhados em tarefas ativas</div></div>
+  </section>
+
+  <main>
+    <section class="view active" id="boardView">
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Kanban</h2><p>Movimente as tarefas conforme avançam pelo processo.</p></div>
+          <span class="muted" id="taskTotal">0 tarefas</span>
+        </div>
+        <div id="conflictBanner"></div>
+        <div class="content-pad">
+          <div class="board" id="board"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="sprintView">
+      <div class="sprint-grid">
+        <div class="panel">
+          <div class="panel-head"><div><h2>Planejamento da Sprint</h2><p>Defina um objetivo e selecione tarefas do backlog.</p></div><button class="btn primary" id="saveSprintBtn">Salvar Sprint</button></div>
+          <div class="content-pad">
+            <div class="field"><label for="sprintName">Nome da Sprint</label><input id="sprintName" placeholder="Ex.: Sprint 01 — Estabilização" /></div>
+            <div class="field"><label for="sprintGoal">Objetivo da Sprint</label><textarea id="sprintGoal" placeholder="Qual resultado queremos alcançar?"></textarea></div>
+            <div class="field-grid">
+              <div class="field"><label for="sprintStart">Início</label><input id="sprintStart" type="date" /></div>
+              <div class="field"><label for="sprintEnd">Término</label><input id="sprintEnd" type="date" /></div>
+            </div>
+            <div class="field"><label>Tarefas disponíveis (marque as que entrarão na Sprint)</label><div id="sprintPicker"></div></div>
+            <p class="notice">O quadro Kanban continua sendo o fluxo principal. A Sprint agrupa as tarefas selecionadas para um ciclo com objetivo e período definidos.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h2>Sprint atual</h2><p id="sprintPeriod">Nenhuma Sprint configurada</p></div></div>
+          <div class="content-pad" id="sprintSummary"><div class="empty">Crie uma Sprint para acompanhar seu objetivo.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="decisionsView">
+      <div class="panel">
+        <div class="panel-head"><div><h2>Conflitos e decisões</h2><p>Sobreposições são alertas para análise, não bloqueios automáticos.</p></div><button class="btn primary" id="newDecisionBtn">＋ Registrar decisão</button></div>
+        <div class="content-pad">
+          <div id="conflictDetails"></div>
+          <h3 style="font-size:13px;margin:22px 0 10px">Histórico de decisões</h3>
+          <div class="decision-list" id="decisionList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="taskModal">
+  <div class="modal">
+    <div class="modal-head"><h2 id="taskModalTitle">Nova tarefa</h2><button class="close" data-close="taskModal">×</button></div>
+    <form id="taskForm">
+      <div class="modal-body">
+        <input type="hidden" id="taskId" />
+        <div class="field"><label for="taskTitle">Título *</label><input id="taskTitle" required placeholder="Ex.: Corrigir falha na geração de resumo" /></div>
+        <div class="field"><label for="taskDescription">Descrição</label><textarea id="taskDescription" placeholder="O que precisa ser feito?"></textarea></div>
+        <div class="field-grid">
+          <div class="field"><label for="taskType">Tipo</label><select id="taskType"><option>Bug</option><option>Feature</option><option>Melhoria</option><option>Refatoração</option></select></div>
+          <div class="field"><label for="taskPriority">Prioridade</label><select id="taskPriority"><option>Alta</option><option selected>Média</option><option>Baixa</option></select></div>
+          <div class="field"><label for="taskOwner">Responsável</label><input id="taskOwner" placeholder="Ex.: Camilla / Agente executor" /></div>
+          <div class="field"><label for="taskStatus">Status</label><select id="taskStatus"><option value="backlog">Backlog</option><option value="doing">Em andamento</option><option value="review">Em revisão</option><option value="done">Concluído</option></select></div>
+        </div>
+        <div class="field"><label for="taskModules">Módulos ou arquivos afetados</label><input id="taskModules" placeholder="Ex.: Formulação, context-builder.ts (separe por vírgula)" /><div class="notice">Use nomes consistentes para que o sistema identifique possíveis sobreposições.</div></div>
+        <div class="field"><label for="taskSprint">Sprint</label><select id="taskSprint"><option value="">Sem Sprint</option></select></div>
+      </div>
+      <div class="modal-foot"><button type="button" class="btn" data-close="taskModal">Cancelar</button><button class="btn primary" type="submit">Salvar tarefa</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="decisionModal">
+  <div class="modal">
+    <div class="modal-head"><h2>Registrar decisão</h2><button class="close" data-close="decisionModal">×</button></div>
+    <form id="decisionForm">
+      <div class="modal-body">
+        <div class="field"><label for="decisionTitle">Conflito ou contexto *</label><input id="decisionTitle" required placeholder="Ex.: Duas tarefas alteram o módulo de memória" /></div>
+        <div class="field"><label for="decisionChoice">Decisão</label><select id="decisionChoice"><option>Executar em sequência</option><option>Permitir execução paralela</option><option>Aguardar outra implementação</option><option>Revisar antes da integração</option><option>Outro</option></select></div>
+        <div class="field"><label for="decisionReason">Justificativa / observações</label><textarea id="decisionReason" placeholder="Registre o motivo e os próximos passos."></textarea></div>
+      </div>
+      <div class="modal-foot"><button type="button" class="btn" data-close="decisionModal">Cancelar</button><button class="btn primary" type="submit">Registrar</button></div>
+    </form>
+  </div>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'fluxo-agil-mvp-v1';
+  const columns = [
+    { id:'backlog', title:'Backlog' },
+    { id:'doing', title:'Em andamento' },
+    { id:'review', title:'Em revisão' },
+    { id:'done', title:'Concluído' }
+  ];
+  const seed = {
+    tasks: [
+      {id:'t1',title:'Corrigir erro na geração de resumo',description:'Investigar falha reportada na geração automática.',type:'Bug',priority:'Alta',owner:'Agente executor',status:'doing',modules:['Resumo automático','AI Router'],sprint:'s1'},
+      {id:'t2',title:'Implementar novo formato de relatório',description:'Adicionar uma opção de visualização para relatórios.',type:'Feature',priority:'Média',owner:'Camilla',status:'backlog',modules:['Relatórios'],sprint:''},
+      {id:'t3',title:'Revisar contexto da geração de resumo',description:'Avaliar o contexto enviado aos modelos de IA.',type:'Melhoria',priority:'Alta',owner:'Agente executor',status:'doing',modules:['Resumo automático','AI Router'],sprint:'s1'},
+      {id:'t4',title:'Ajustar espaçamento da tela inicial',description:'Pequena melhoria visual.',type:'Melhoria',priority:'Baixa',owner:'',status:'done',modules:['Dashboard'],sprint:''}
+    ],
+    sprint:{id:'s1',name:'Sprint 01 — Estabilização',goal:'Estabilizar a geração de resumos e reduzir falhas no fluxo de IA.',start:'2026-11-24',end:'2026-12-05',taskIds:['t1','t3']},
+    decisions:[{id:'d1',title:'Correção e revisão do contexto afetam o mesmo fluxo de resumo',choice:'Executar em sequência',reason:'Concluir primeiro o diagnóstico da falha e integrar a revisão de contexto após validar a correção.',date:new Date().toISOString()}]
+  };
+  let state;
+  try { state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(seed); }
+  catch { state = structuredClone(seed); }
+  const $ = id => document.getElementById(id);
+  const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const activeStatuses = ['doing','review'];
+  const conflicts = () => {
+    const active = state.tasks.filter(t => activeStatuses.includes(t.status));
+    const found = [];
+    for (let i=0;i<active.length;i++) for (let j=i+1;j<active.length;j++) {
+      const shared = active[i].modules.filter(m => active[j].modules.some(n => n.toLowerCase() === m.toLowerCase()));
+      if (shared.length) found.push({a:active[i],b:active[j],shared});
+    }
+    return found;
+  };
+  function renderBoard() {
+    $('board').innerHTML = columns.map(col => {
+      const tasks = state.tasks.filter(t => t.status === col.id);
+      return `<div class="column"><div class="column-head"><span>${col.title}</span><span class="count">${tasks.length}</span></div><div class="task-list">${tasks.map(t => `
+        <article class="task">
+          <div class="task-top"><span class="tag">${esc(t.type)}</span><span class="priority ${esc(t.priority)}">${esc(t.priority)}</span></div>
+          <h3>${esc(t.title)}</h3><p>${esc(t.description || 'Sem descrição.')}</p>
+          <div class="task-meta"><span>◉ ${esc(t.owner || 'Sem responsável')}</span>${t.modules.map(m=>`<span class="module">${esc(m)}</span>`).join('')}</div>
+          <div class="task-actions"><button class="mini" data-edit="${t.id}">Editar</button><select class="mini" aria-label="Alterar status" data-status="${t.id}">${columns.map(c=>`<option value="${c.id}" ${t.status===c.id?'selected':''}>${c.title}</option>`).join('')}</select><button class="mini" data-delete="${t.id}">Excluir</button></div>
+        </article>`).join('') || '<div class="empty">Nenhuma tarefa</div>'}</div></div>`;
+    }).join('');
+    $('taskTotal').textContent = `${state.tasks.length} tarefas`;
+    $('backlogCount').textContent = state.tasks.filter(t=>t.status==='backlog').length;
+    $('doingCount').textContent = state.tasks.filter(t=>t.status==='doing').length;
+    $('reviewCount').textContent = state.tasks.filter(t=>t.status==='review').length;
+    $('conflictCount').textContent = conflicts().length;
+    const cs = conflicts();
+    $('conflictBanner').innerHTML = cs.length ? `<div class="conflict"><div>⚠</div><div><strong>${cs.length} possível(is) sobreposição(ões) detectada(s)</strong><span>${cs.map(c=>`${esc(c.a.title)} × ${esc(c.b.title)} · ${esc(c.shared.join(', '))}`).join('<br>')}</span></div></div>` : '';
+    $('conflictDetails').innerHTML = cs.length ? cs.map(c=>`<div class="conflict"><div>⚠</div><div><strong>${esc(c.a.title)} × ${esc(c.b.title)}</strong><span>Módulo(s) compartilhado(s): ${esc(c.shared.join(', '))}</span></div></div>`).join('') : '<div class="empty">Nenhuma sobreposição detectada nas tarefas em andamento ou em revisão.</div>';
+    document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openTask(b.dataset.edit));
+    document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Excluir esta tarefa?')){state.tasks=state.tasks.filter(t=>t.id!==b.dataset.delete);if(state.sprint)state.sprint.taskIds=state.sprint.taskIds.filter(id=>id!==b.dataset.delete);save();render();}});
+    document.querySelectorAll('[data-status]').forEach(s=>s.onchange=()=>{const t=state.tasks.find(x=>x.id===s.dataset.status);t.status=s.value;save();render();});
+  }
+  function renderSprint() {
+    const s=state.sprint;
+    $('sprintName').value=s?.name||'';
+    $('sprintGoal').value=s?.goal||'';
+    $('sprintStart').value=s?.start||'';
+    $('sprintEnd').value=s?.end||'';
+    $('sprintPicker').innerHTML=state.tasks.filter(t=>t.status!=='done').map(t=>`<label style="display:flex;gap:8px;align-items:flex-start;font-weight:500;margin:8px 0"><input type="checkbox" value="${t.id}" ${s?.taskIds.includes(t.id)?'checked':''} style="width:auto;margin:2px 0 0"> <span>${esc(t.title)} <small class="muted">· ${esc(t.type)}</small></span></label>`).join('') || '<div class="empty">Cadastre tarefas para planejar a Sprint.</div>';
+    if(!s){$('sprintSummary').innerHTML='<div class="empty">Crie uma Sprint para acompanhar seu objetivo.</div>';$('sprintPeriod').textContent='Nenhuma Sprint configurada';return;}
+    const tasks=state.tasks.filter(t=>s.taskIds.includes(t.id));
+    const done=tasks.filter(t=>t.status==='done').length;
+    $('sprintPeriod').textContent=`${s.start||'—'} até ${s.end||'—'}`;
+    $('sprintSummary').innerHTML=`<div style="font-size:18px;font-weight:750">${esc(s.name)}</div><p class="muted" style="font-size:12px">${esc(s.goal)}</p><div class="progress"><div style="width:${tasks.length?done/tasks.length*100:0}%"></div></div><div class="muted" style="font-size:11px">${done} de ${tasks.length} tarefas concluídas</div>${tasks.map(t=>`<div class="sprint-task"><div><strong>${esc(t.title)}</strong><small>${esc(t.type)} · ${columns.find(c=>c.id===t.status)?.title}</small></div><span class="tag">${esc(t.priority)}</span></div>`).join('')}`;
+    $('taskSprint').innerHTML='<option value="">Sem Sprint</option>'+`<option value="${s.id}">${esc(s.name)}</option>`;
+  }
+  function renderDecisions() {
+    $('decisionList').innerHTML=state.decisions.length?state.decisions.slice().reverse().map(d=>`<div class="decision"><strong>${esc(d.title)}</strong><p>${esc(d.reason||'Sem observações.')}</p><span class="tag">${esc(d.choice)}</span> <small>· ${new Date(d.date).toLocaleDateString('pt-BR')}</small></div>`).join(''):'<div class="empty">Nenhuma decisão registrada.</div>';
+  }
+  function render(){renderBoard();renderSprint();renderDecisions();}
+  function openTask(id) {
+    const t=state.tasks.find(x=>x.id===id);
+    $('taskModalTitle').textContent=t?'Editar tarefa':'Nova tarefa';
+    $('taskId').value=t?.id||'';
+    $('taskTitle').value=t?.title||'';
+    $('taskDescription').value=t?.description||'';
+    $('taskType').value=t?.type||'Bug';
+    $('taskPriority').value=t?.priority||'Média';
+    $('taskOwner').value=t?.owner||'';
+    $('taskStatus').value=t?.status||'backlog';
+    $('taskModules').value=t?.modules.join(', ')||'';
+    $('taskSprint').value=t?.sprint||'';
+    $('taskModal').classList.add('open');
+  }
+  function closeModal(id){$(id).classList.remove('open');}
+  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
+  document.querySelectorAll('.modal-backdrop').forEach(m=>m.onclick=e=>{if(e.target===m)closeModal(m.id);});
+  $('newTaskBtn').onclick=()=>openTask();
+  $('taskForm').onsubmit=e=>{
+    e.preventDefault();
+    const id=$('taskId').value||'t'+Date.now();
+    const task={id,title:$('taskTitle').value.trim(),description:$('taskDescription').value.trim(),type:$('taskType').value,priority:$('taskPriority').value,owner:$('taskOwner').value.trim(),status:$('taskStatus').value,modules:$('taskModules').value.split(',').map(x=>x.trim()).filter(Boolean),sprint:$('taskSprint').value};
+    const idx=state.tasks.findIndex(t=>t.id===id); if(idx>=0)state.tasks[idx]=task;else state.tasks.push(task);
+    if(state.sprint && task.sprint===state.sprint.id && !state.sprint.taskIds.includes(id))state.sprint.taskIds.push(id);
+    save();closeModal('taskModal');render();
+  };
+  $('saveSprintBtn').onclick=()=>{
+    const name=$('sprintName').value.trim(); if(!name){alert('Informe o nome da Sprint.');return;}
+    const oldId=state.sprint?.id||'s'+Date.now();
+    const taskIds=[...document.querySelectorAll('#sprintPicker input:checked')].map(x=>x.value);
+    state.sprint={id:oldId,name,goal:$('sprintGoal').value.trim(),start:$('sprintStart').value,end:$('sprintEnd').value,taskIds};
+    state.tasks.forEach(t=>t.sprint=taskIds.includes(t.id)?oldId:(t.sprint===oldId?'':t.sprint));
+    save();render();alert('Sprint salva.');
+  };
+  $('newDecisionBtn').onclick=()=>$('decisionModal').classList.add('open');
+  $('decisionForm').onsubmit=e=>{
+    e.preventDefault();
+    state.decisions.push({id:'d'+Date.now(),title:$('decisionTitle').value.trim(),choice:$('decisionChoice').value,reason:$('decisionReason').value.trim(),date:new Date().toISOString()});
+    save();e.target.reset();closeModal('decisionModal');renderDecisions();
+  };
+  document.querySelectorAll('.tab').forEach(tab=>tab.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===tab));
+    document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===tab.dataset.view));
+  });
+  $('exportBtn').onclick=()=>{
+    const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fluxo-agil-dados.json';a.click();URL.revokeObjectURL(a.href);
+  };
+  render();
+})();
+</script>
+</body>
+</html>

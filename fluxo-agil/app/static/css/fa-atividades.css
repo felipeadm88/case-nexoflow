@@ -1,0 +1,87 @@
+/* Fluxo Ágil — tela “Minhas atividades” (produtividade do responsável). */
+
+.at-bar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:13px;margin-bottom:13px}
+.at-bar .sep{width:1px;height:26px;background:var(--line)}
+.at-bar select{width:auto;min-width:150px;max-width:230px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink);font-size:12px}
+.at-bar input[type="month"]{width:auto;min-width:150px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff;color:var(--ink);font-size:12px}
+.at-bar input[type="month"].hidden{display:none}
+.at-bar .btn{padding:8px 12px;font-size:12px;white-space:nowrap}
+
+.at-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.at-toolbar select{width:auto;min-width:150px;max-width:230px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink);font-size:12px}
+
+.at-kpis{grid-template-columns:repeat(4,minmax(140px,1fr));gap:11px;margin-bottom:13px}
+.at-kpi{border:1px solid var(--line);border-radius:14px;padding:13px 15px;cursor:pointer;transition:transform .12s ease, box-shadow .12s ease}
+.at-kpi:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(36,42,75,.10)}
+.at-kpi.active{outline:2px solid var(--purple);outline-offset:1px}
+.at-kpi .lbl{font-size:11.5px;font-weight:750;letter-spacing:.2px}
+.at-kpi strong{font-size:30px;line-height:1.05;display:block;margin-top:6px;letter-spacing:-.8px}
+.at-kpi.total{background:#f4f5f9}
+.at-kpi.total .lbl{color:#4b5169}
+.at-kpi.ok{background:#cfe9fb}
+.at-kpi.ok .lbl,.at-kpi.ok strong{color:#124a72}
+.at-kpi.warn{background:#fde9ad}
+.at-kpi.warn .lbl,.at-kpi.warn strong{color:#71531a}
+.at-kpi.late{background:#fbc9c2}
+.at-kpi.late .lbl,.at-kpi.late strong{color:#7c2c22}
+
+.at-views{display:flex;gap:6px;flex-wrap:wrap}
+.at-view{border:1px solid var(--line);background:#fff;color:#596078;border-radius:22px;padding:6px 11px;font-size:11px;font-weight:700;white-space:nowrap}
+.at-view.active{background:var(--purple);border-color:var(--purple);color:#fff}
+
+.at-proc{display:grid;gap:8px}
+.at-proc-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:10px 13px;background:#fff}
+.at-proc-row.clickable{cursor:pointer}
+.at-proc-row.clickable:hover{border-color:var(--purple);background:#fdfcff}
+.at-proc-row.active{border-color:var(--purple);background:var(--purple-soft,#efedff);box-shadow:0 0 0 1px var(--purple)}
+.at-proc-row .nm{font-size:12.5px;font-weight:700;color:#242a44}
+.at-proc-row .nm small{display:block;color:var(--muted);font-weight:500;margin-top:2px}
+.at-count{font-size:11px;font-weight:750;color:#5c6377;background:#f1f2f7;border-radius:20px;padding:4px 10px;white-space:nowrap}
+
+.at-table{width:100%;border-collapse:collapse;font-size:12px}
+.at-table th{text-align:left;color:var(--muted);font-size:10.5px;font-weight:750;padding:8px 9px;background:var(--surface-2,#f8f9fd);border-bottom:1px solid var(--line);white-space:nowrap}
+.at-table td{padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:middle}
+.at-table tr:last-child td{border-bottom:0}
+.at-table tr:hover td{background:#faf9ff}
+.at-act-name{font-weight:700;color:#242a44}
+.at-act-name small{display:block;color:var(--muted);font-weight:500;margin-top:1px}
+.at-caret{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:12px;padding:2px 4px 2px 0;line-height:1}
+.at-caret:hover{color:var(--purple)}
+.at-act-link{border:0;background:transparent;color:inherit;padding:0;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.at-act-link:hover{color:var(--purple);text-decoration:underline}
+.at-act-link:focus-visible{outline:2px solid var(--purple);outline-offset:2px;border-radius:3px}
+.at-detail-row td{background:#fbfbff}
+.at-detail{padding:6px 2px 2px}
+.at-tasks-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:9px;overflow:hidden;font-size:12px}
+.at-tasks-table th{text-align:left;color:var(--muted);font-size:10.5px;font-weight:750;padding:7px 9px;background:var(--surface-2,#f8f9fd);border-bottom:1px solid var(--line)}
+.at-tasks-table td{padding:7px 9px;border-bottom:1px solid var(--line)}
+.at-tasks-table tr:last-child td{border-bottom:0}
+.at-detail-sub{margin-top:10px;font-size:12px;color:#3a4159}
+.at-checklist{margin:6px 0 0 18px;padding:0}
+.at-checklist li{margin:2px 0}
+.at-detail-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;color:var(--muted);font-size:11.5px}
+.at-process-link{border:0;background:transparent;color:var(--purple);padding:0;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.at-process-link:hover{text-decoration:underline}
+.at-process-link:focus-visible{outline:2px solid var(--purple);outline-offset:2px;border-radius:3px}
+.at-process-link:disabled{color:inherit;cursor:default}
+.at-actions{display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap}
+.at-status{border:1px solid var(--line);border-radius:20px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;background:#eef2ff;color:#3730a3}
+.at-status.st-em_execucao{background:#fef3c7;color:#92400e}
+.at-status.st-concluida{background:#dcfce7;color:#166534;cursor:default}
+.at-status.st-cancelada{background:#f1f2f7;color:#5c6377}
+.at-status.st-late{background:#fee2e2;color:#991b1b}
+.at-status:focus-visible{outline:2px solid var(--purple);outline-offset:1px}
+
+.at-table-wrap{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:11px}
+.at-table-wrap .at-table th{position:sticky;top:0;z-index:1}
+
+/* seleção em lote reaproveita .bulk-bar de fa-processos.css */
+.at-table tr.bulk-selected td{background:var(--purple-soft,#efedff)}
+th.bulk-col,td.bulk-col{width:38px;text-align:center}
+
+@media(max-width:700px){
+  .at-kpis{grid-template-columns:repeat(2,minmax(120px,1fr))}
+  .at-proc-row{grid-template-columns:1fr}
+  .at-actions{justify-content:flex-start}
+  .at-bar select{max-width:none;flex:1 1 140px}
+}
