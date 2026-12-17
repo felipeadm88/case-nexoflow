@@ -1,4 +1,4 @@
-# NexoFlow (ScrumBan / Fluxo Ágil)
+# NexoFlow 
 
 SaaS de gestão **estratégia → processos → operação → comercial**, por empresa
 (workspace). Começou como uma ferramenta de Scrumban (Kanban + Sprints) e
