@@ -97,6 +97,8 @@ Detalhes de arquitetura e endpoints em [`fluxo-agil/README.md`](fluxo-agil/READM
 
 | | |
 |---|---|
+| ![Projetos - Kanban](docs/prints/tela-projetos-kanban.png) | ![Processos - visão geral](docs/prints/tela-processos.png) |
+| ![Estratégia](docs/prints/tela-estrategia.png) | ![Indicadores](docs/prints/tela-indicadores.png) |
 | ![Arquitetura de processos](docs/prints/arquitetura-processos.png) | ![Editor BPMN 2.0](docs/prints/editor-bpmn.png) |
 
 ## O que eu aprendi com este projeto
