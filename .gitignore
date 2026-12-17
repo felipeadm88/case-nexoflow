@@ -1,6 +1,12 @@
+# Credenciais — NUNCA commitar
+config/ga4-service-account.json
+*.service-account.json
+
 # Dados de operação reais — nunca publicar
 data/
+fluxo-agil/data/
 *.db
+*.db-journal
 *.log
 .apuracao/
 apuracao/
@@ -16,6 +22,10 @@ processos-e-atividades-sessoes.md
 avaliacao do sistema.md
 auvion_*.png
 chk-*.png
+
+# Artefatos de teste / prints
+*.png.tmp
+nexoflow_*.png
 
 # Python
 __pycache__/
